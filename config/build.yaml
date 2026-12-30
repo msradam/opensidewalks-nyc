@@ -5,7 +5,9 @@
 
 # Target OpenSidewalks schema version
 osw_schema_version: "0.3"
-osw_schema_url: "https://raw.githubusercontent.com/OpenSidewalks/OpenSidewalks-Schema/main/opensidewalks.schema.json"
+# Pinned to the 0.3 tag: the schema repository's main branch moved to 0.4
+# on 2026-12-21, and this build writes 0.3.
+osw_schema_url: "https://raw.githubusercontent.com/OpenSidewalks/OpenSidewalks-Schema/0.3/opensidewalks.schema.json"
 osw_schema_local_cache: "data/raw/osw_schema_v0.3.json"
 
 # Stage 4 (assemble): snap tolerance for matching curb nodes to edge endpoints.

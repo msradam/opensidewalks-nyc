@@ -1,0 +1,54 @@
+{
+ "pedestrian_nodes": 857570,
+ "pedestrian_edges": 1855910,
+ "zone_ring_segments": 41826,
+ "components": 4945,
+ "components_10_or_more": 1101,
+ "largest": 615127,
+ "largest_share": 0.7173,
+ "second": 136855,
+ "nodes_referenced_by_any_edge": 1121759,
+ "nodes_on_zone_ring": 38179,
+ "nodes_only_on_zone_ring": 32563,
+ "nodes_total": 1187062,
+ "nodes_on_no_edge_or_zone_by_source": {
+  "nyc_dot_ramps": 32740
+ },
+ "share_of_borough_pedestrian_nodes_in_largest (by ext:borough property)": {
+  "MN": [
+   123379,
+   137706,
+   0.896
+  ],
+  "BK": [
+   188174,
+   195076,
+   0.9646
+  ],
+  "QN": [
+   221740,
+   263420,
+   0.8418
+  ],
+  "BX": [
+   81834,
+   94921,
+   0.8621
+  ],
+  "SI": [
+   0,
+   166447,
+   0.0
+  ]
+ },
+ "ramps": {
+  "osm kerb total": 22238,
+  "total": 217679,
+  "attached (edge endpoint or zone vertex)": 184939,
+  "on pedestrian edge endpoint": 184831,
+  "on any edge endpoint": 184832,
+  "on a crossing edge endpoint": 168780,
+  "osm kerb on a crossing edge endpoint": 20724,
+  "on zone ring only": 107
+ }
+}

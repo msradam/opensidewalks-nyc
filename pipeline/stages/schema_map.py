@@ -21,6 +21,7 @@ Key schema rules implemented here:
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import click
@@ -279,32 +280,65 @@ def _side(value) -> str | None:
     return v if v == "separate" else None
 
 
+_OTHER_SIDE = {"left": "right", "right": "left"}
+# What sidewalk=* says about each side (left, right), for a side that has no
+# key of its own.
+_GENERAL_SIDES = {"both": ("yes", "yes"), "left": ("yes", "no"), "right": ("no", "yes"),
+                  "no": ("no", "no"), "separate": ("separate", "separate")}
+
+
+def _against_way(row: pd.Series) -> bool:
+    """Whether an OSM edge row runs against the direction its way is drawn in
+    (OSMnx writes both directions of a two-way way and marks one reversed)."""
+    return str(row.get("reversed")).strip().lower() in ("true", "1")
+
+
+def _swap_sides(props: dict) -> dict:
+    """The sidewalk fields of an edge, for the same edge walked the other way.
+
+    OSM's left and right are taken facing the way's direction, so on the
+    edge that runs against it the left side is the right one.
+    """
+    out = {k: v for k, v in props.items() if k not in ("ext:sidewalk_left", "ext:sidewalk_right")}
+    if out.get("ext:sidewalk") in _OTHER_SIDE:
+        out["ext:sidewalk"] = _OTHER_SIDE[out["ext:sidewalk"]]
+    for side, other in _OTHER_SIDE.items():
+        if props.get(f"ext:sidewalk_{other}") is not None:
+            out[f"ext:sidewalk_{side}"] = props[f"ext:sidewalk_{other}"]
+    return out
+
+
 def _sidewalk_tags(row: pd.Series) -> dict:
     """What OSM says about a street's sidewalks, as ext: fields.
 
     sidewalk=* is carried as it is (none is written as no). The per-side
-    form is folded into one value the same way, both sides first, and the
-    raw side values are kept beside it: yes on both sides is both, yes on
-    one side and no on the other is left or right, separate on both sides
-    (or on one side with no on the other) is separate, and yes beside
-    separate names the side that has one on the street. Nothing is written
-    for a street with neither form.
+    keys are the more specific ones in OSM, so where a street has them they
+    are folded into one value and win over sidewalk=*, which then speaks
+    only for a side with no key of its own. The raw side values are kept
+    beside the folded one: yes on both sides is both, yes on one side and no
+    on the other is left or right, separate on both sides (or on one side
+    with no on the other) is separate, and yes beside separate names the
+    side that has one on the street. Nothing is written for a street with
+    neither form. Left and right are those of the OSM way's direction; the
+    caller swaps them on an edge that runs against it (_swap_sides).
     """
     v = _sw(row.get("sidewalk"))
     if v == "none":
         v = "no"
-    if v in SIDEWALK_VALUES:
-        return {"ext:sidewalk": v}
+    general = {"ext:sidewalk": v} if v in SIDEWALK_VALUES else {}
     both = _sw(row.get("sidewalk:both"))
     raw = {"left": both or _sw(row.get("sidewalk:left")),
            "right": both or _sw(row.get("sidewalk:right"))}
-    left, right = _side(raw["left"]), _side(raw["right"])
+    if not any(raw.values()):
+        return general
+    fallback = _GENERAL_SIDES.get(v, (None, None))
+    left, right = _side(raw["left"]) or fallback[0], _side(raw["right"]) or fallback[1]
     folded = {("yes", "yes"): "both", ("yes", "no"): "left", ("no", "yes"): "right", ("no", "no"): "no",
               ("separate", "separate"): "separate", ("separate", "no"): "separate", ("no", "separate"): "separate",
               ("yes", "separate"): "left", ("separate", "yes"): "right",
               ("yes", None): "left", (None, "yes"): "right", ("separate", None): "separate", (None, "separate"): "separate"
               }.get((left, right))
-    out = {"ext:sidewalk": folded} if folded else {}
+    out = {"ext:sidewalk": folded} if folded else dict(general)
     out.update({f"ext:sidewalk_{side}": value for side, value in raw.items() if value})
     return out
 
@@ -475,7 +509,8 @@ def _osm_edges_to_osw(edges_gdf: gpd.GeoDataFrame, pipeline_version: str,
         # edge; a router that walks it on the strength of this field walks
         # the centreline of a street that has a sidewalk, not the sidewalk.
         if edge_type == "street":
-            props.update(_sidewalk_tags(row))
+            sides = _sidewalk_tags(row)
+            props.update(_swap_sides(sides) if _against_way(row) else sides)
 
         # The edges of a pedestrian area become one Pedestrian Zone below,
         # with the tags of the way; the first row of the way supplies them.
@@ -523,13 +558,13 @@ def _osm_edges_to_osw(edges_gdf: gpd.GeoDataFrame, pipeline_version: str,
         one_way = [r for r in rows if (r["_v_id"], r["_u_id"]) not in have]
         for r in one_way:
             back = list(r["geometry"].coords)[::-1]
-            rows.append({
+            rows.append(_swap_sides({
                 **r,
                 "_id": edge_id(*back[0], *back[-1], f"reverse_of_{r['_id']}", "osm_walk"),
                 "_u_id": r["_v_id"],
                 "_v_id": r["_u_id"],
                 "geometry": LineString(back),
-            })
+            }))
         if one_way:
             click.echo(f"    Added the reverse of {len(one_way)} one-way {kind} edges")
 
@@ -610,6 +645,12 @@ def _ramps_to_curb_nodes(ramps_gdf: gpd.GeoDataFrame, pipeline_version: str,
             val = ramp.get(orig_key)
             if val and str(val) not in ("nan", "None", ""):
                 props[ext_key] = str(val)
+
+        # The day the survey vehicle captured this ramp (the survey's
+        # GeoCyclora column), so a reader can tell how old its values are.
+        captured = str(ramp.get("geocyclora") or "")[:10]
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", captured):
+            props["ext:survey_date"] = captured
 
         # DOT survey slope measurements, in percent, signed by direction. The
         # survey codes "no measurement" as 555, 777, 888 or 999 (see SCHEMA.md);

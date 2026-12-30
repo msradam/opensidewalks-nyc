@@ -19,6 +19,10 @@ Unweaver schema (per nbolten/unweaver example/layers/uw.geojson):
                            could have, so there is a change of level the data
                            cannot grade. 0 elsewhere, including an edge with
                            no incline because nothing measured it (a tunnel).
+    elevator_barred int    1 on an edge at an elevator that OSM tags
+                           wheelchair=no or access=no or private. The
+                           wheelchair profile refuses it. 0 elsewhere,
+                           including an elevator OSM says nothing about.
     length          float  edge length, metres (great-circle)
     surface         str    OSW canonical surface
     width           float  metres if known
@@ -57,6 +61,9 @@ RAMP_REACH_M = 5.0
 # The kerb values a wheelchair can take at a crossing's end.
 PASSABLE_KERBS = frozenset(["lowered", "flush"])
 
+# OSM access values that close an elevator to the public.
+NO_ACCESS = frozenset(["no", "private"])
+
 # ext:sidewalk values that say the street has a sidewalk along it. A street
 # tagged separate has its sidewalk as its own edge; one tagged no has none;
 # one with no tag is unknown. The wheelchair profile walks a street edge
@@ -81,7 +88,7 @@ def _polyline_length_m(coords):
 
 # ----- the ramp rule ------------------------------------------------------
 
-def crossing_ends(feats, curb_ids, node_xy, reach_m):
+def crossing_ends(feats, curb_ids, node_xy, reach_m, raised_ids=frozenset()):
     """Each crossing's edges, and whether each of its ends has a ramp in reach.
 
     A crossing is usually several edges: the kerb, lane and centreline
@@ -92,7 +99,10 @@ def crossing_ends(feats, curb_ids, node_xy, reach_m):
     ramp at both corners. Judge the crossing as a whole: join crossing edges
     that meet at a node no sidewalk or footway reaches. Its ends are the nodes
     where it meets the rest of the pedestrian network, and an end has a ramp
-    when a surveyed ramp lies within reach_m of it.
+    when a surveyed ramp lies within reach_m of it. An end that is itself a
+    raised kerb node (raised_ids: OSM maps kerb=raised there and no surveyed
+    ramp sits on it) has no ramp, whatever lies beside it: the kerb is mapped
+    on the very node the crossing ends at.
 
     Returns ({crossing: [edge ids]}, {crossing: {end node: has a ramp}}).
     """
@@ -140,13 +150,14 @@ def crossing_ends(feats, curb_ids, node_xy, reach_m):
         groups.setdefault(g, []).append(eid)
         for n in (u, v):
             if n in walk_nodes:
-                ends.setdefault(g, {})[n] = ramps is not None and ramps.query(metres(node_xy[n]))[0] <= reach_m
+                ends.setdefault(g, {})[n] = (n not in raised_ids and ramps is not None
+                                             and ramps.query(metres(node_xy[n]))[0] <= reach_m)
     return groups, ends
 
 
-def crossings_with_ramps(feats, curb_ids, node_xy, reach_m):
+def crossings_with_ramps(feats, curb_ids, node_xy, reach_m, raised_ids=frozenset()):
     """IDs of the crossing edges that lie on a crossing with a ramp at each end."""
-    groups, ends = crossing_ends(feats, curb_ids, node_xy, reach_m)
+    groups, ends = crossing_ends(feats, curb_ids, node_xy, reach_m, raised_ids)
     ok = {eid for g, eids in groups.items() if ends.get(g) and all(ends[g].values()) for eid in eids}
     print(f"[crossings] {sum(len(e) for e in groups.values()):,} edges in {len(groups):,} crossings; "
           f"{len(ok):,} edges on a crossing with a ramp at each end")
@@ -185,7 +196,7 @@ def main():
     feats = fc["features"]
 
     # First pass: node coordinates, and which node ids carry a curb-ramp annotation.
-    curb_ids = set()
+    curb_ids, raised_ids, barred_elevators = set(), set(), set()
     node_xy, node_z, referenced, zones = {}, {}, set(), []
     for f in feats:
         gt = (f.get("geometry") or {}).get("type")
@@ -208,6 +219,14 @@ def main():
             nid = p.get("_id")
             if nid:
                 curb_ids.add(nid)
+        # A node's kerb value is the survey's where a surveyed ramp sits on
+        # it, so kerb=raised here is OSM's alone.
+        elif p.get("kerb") == "raised":
+            raised_ids.add(p.get("_id"))
+        # An elevator OSM says a wheelchair cannot use, or the public cannot.
+        if p.get("ext:osm_highway") == "elevator" and (
+                p.get("ext:osm_wheelchair") == "no" or p.get("ext:osm_access") in NO_ACCESS):
+            barred_elevators.add(p.get("_id"))
     print(f"[curb] nodes with a lowered or flush kerb: {len(curb_ids):,}")
 
     # A Pedestrian Zone (a plaza) is a Polygon. A person walks it in any
@@ -222,7 +241,7 @@ def main():
     print(f"[zones] {len(zones):,} zones expanded into {len(zone_feats):,} directed edges")
     feats = feats + zone_feats
 
-    crossing_ok = crossings_with_ramps(feats, curb_ids, node_xy, RAMP_REACH_M)
+    crossing_ok = crossings_with_ramps(feats, curb_ids, node_xy, RAMP_REACH_M, raised_ids)
 
     # Second pass: build flat-format edges
     out_features = []
@@ -280,6 +299,7 @@ def main():
                 "sidewalk":    1 if p.get("ext:sidewalk") in STREET_HAS_SIDEWALK else 0,
                 "incline":     incline,
                 "incline_unknown": 1 if p.get("ext:incline_unknown") else 0,
+                "elevator_barred": 1 if (u in barred_elevators or v in barred_elevators) else 0,
                 "length":      length_m,
                 "surface":     surface,
                 "width":       width,

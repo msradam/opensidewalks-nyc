@@ -18,16 +18,19 @@
     crossings and curb ramps. The page calls that file this graph.</p>
   <p id="why">Brownsville is the first test area. It is flat. OpenStreetMap mappers have drawn its sidewalks as
     separate lines. It has many public facilities. Both route finders found a route for all 420 test trips here.
-    Elsewhere this graph finds far fewer routes, as <a href="#status">What is verified</a> explains.</p>
+    Elsewhere this graph finds far fewer routes, as <a href="#status">What was checked</a> explains.</p>
   <p id="about">Made by Adam Munawar Rahman. This page is a test, not a trip planner. Read the
     <a href="#disclaimer">Disclaimer to see what has not been checked</a>.</p>
+  <p id="release">This page shows release v0.3.3 of the graph, built from the OpenStreetMap extract of 1 October 2026.
+    The latest release, v0.3.7, also reads OpenStreetMap's curb nodes and sidewalk tags. The routes here were not
+    rerun on it.</p>
   <nav aria-label="Sections">
     <ul>
       <li><a href="#map-section">Map</a></li>
       <li><a href="#routes">Routes</a></li>
       <li><a href="#network">Network in numbers</a></li>
       <li><a href="#ramps">Curb ramps</a></li>
-      <li><a href="#status">What is verified</a></li>
+      <li><a href="#status">What was checked</a></li>
       <li><a href="#disclaimer">Disclaimer</a></li>
       <li><a href="#sources">Sources</a></li>
       <li><a href="how-it-works.html">How the graph is built</a></li>
@@ -36,21 +39,27 @@
 </header>
 
 <main>
+<noscript><p id="load-note">This page needs JavaScript to draw the map, the routes and the tables.</p></noscript>
 <section id="map-section" aria-labelledby="map-h">
   <h2 id="map-h">Map</h2>
-  <p id="profile">The routes on this page come from this project's wheelchair profile. It is a fixed set of rules
-    that the author adapted from the Unweaver routing engine. It refuses steps. It refuses the roadway, so it
+  <p id="profile">The routes on this page come from this project's wheelchair profile as it stood in release
+    v0.3.3. It is a fixed set of rules that the author adapted from the Unweaver routing engine. It refuses steps. It refuses the roadway, so it
     finds no way where OpenStreetMap has no separately drawn sidewalk. It refuses a crossing unless the ramp survey has
     a ramp within 16 ft (5 m) of each end. It refuses any stretch steeper than 8.3% uphill or 10% downhill. It does not read a ramp's slope or
-    DOT's rating, so it will send you over ramps DOT rated Non-Compliant. These rules have not been tested with
-    wheelchair users.</p>
+    DOT's rating, so it will send you over ramps DOT rated Non-Compliant. From v0.3.7 the profile also counts a
+    lowered or flush curb mapped in OpenStreetMap as a ramp, and walks a street that OpenStreetMap tags as having a
+    sidewalk. The routes here do not. These rules have not been tested with wheelchair users.</p>
   <p>Incline is given in percent. An incline of 8.3% is a rise of 1 inch for every 12 inches of length (1 in 12). That
-    is the steepest a new curb ramp may be under the ADA design standards. 5% is 1 in 20. A stretch called close to
+    is the steepest a new curb ramp may be under the 2010 ADA Standards for Accessible Design (sections 405.2 and
+    406.1). 5% is 1 in 20. A stretch called close to
     level in the route steps is under 2%, or 1 in 50.</p>
-  <p>What the map draws is also given as text on this page: routes under <a href="#routes">Routes</a>, the network
-    under <a href="#network">Network in numbers</a> and every intersection's ramps under <a href="#ramps">Curb ramps</a>.
-    Where part of a route runs on ways this graph does not include, its route card says so. With the map focused, the
-    arrow keys move it and the plus and minus keys zoom.</p>
+  <p>The text on this page covers what the map draws: routes under <a href="#routes">Routes</a>, the network as
+    totals under <a href="#network">Network in numbers</a> and every intersection's ramps under
+    <a href="#ramps">Curb ramps</a>. The map's popups give the incline and mapped width of one sidewalk and the
+    surveyed slope of one ramp. Those single values are not in the text, and the popups open by mouse or touch only.
+    Where part of a route runs on ways this graph does not include, its route card says so.</p>
+  <p>Click the map or move focus to it, and the arrow keys move it, the plus and minus keys zoom and the mouse wheel
+    zooms. On a phone, one finger scrolls the page and two fingers move and zoom the map.</p>
   <div class="layers" role="group" aria-labelledby="layers-h">
     <p id="layers-h" class="group-title">Show on the map</p>
     <label for="show-sidewalks"><input type="checkbox" id="show-sidewalks" checked> <span>Sidewalks and paths</span></label>
@@ -111,7 +120,7 @@
       parameters in its compliance assessment of the data collected by Cyclomedia, including specific site constraints
       located at or near a pedestrian ramp, otherwise referred to as a technical infeasibility in the ADA. [...] As
       such, compliance determinations at some locations require further analysis and site inspection. These locations
-      are noted as &ldquo;Pending Technical Review&rdquo; in the published assessment.</p>
+      are noted as &ldquo;Pending Technical Review&rdquo; in the published assessment [...]</p>
     <footer>NYC DOT, description of the <a href="https://data.cityofnewyork.us/d/ufzp-rrqu">Pedestrian Ramp Locations
       dataset</a></footer>
   </blockquote>
@@ -160,7 +169,7 @@
 </section>
 
 <section id="status" aria-labelledby="status-h">
-  <h2 id="status-h">What is verified and what is not</h2>
+  <h2 id="status-h">What was checked and what was not</h2>
   <div id="status-body"></div>
 </section>
 
@@ -177,7 +186,7 @@
     Center for Accessible Technology, OpenSidewalks or the Transportation Data Equity Initiative (TDEI), nor by NYC DOT
     or the City of New York.</p>
   <p>Language models drafted most of the code and documentation and did the imagery ratings. The ratings under
-    <a href="#status">What is verified</a> were done by language-model raters (Anthropic Claude models, exact versions
+    <a href="#status">What was checked</a> were done by language-model raters (Anthropic Claude models, exact versions
     not recorded) following a written protocol, not by people.
     <a href="https://github.com/msradam/opensidewalks-nyc#how-this-was-made">How This Was Made</a> says how they were used.</p>
 </section>

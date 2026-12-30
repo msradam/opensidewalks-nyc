@@ -397,20 +397,33 @@ def _osm_node_tags(osm_nodes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     is there, so barrier=kerb is written for it). tactile_paving is kept on
     a curb node when its value is one the schema lists. An elevator
     (highway=elevator) is a bare node with ext:osm_highway=elevator; Stage 4
-    writes no incline on the edges at it. Every other value of these tags,
-    and every other highway value, is dropped.
+    writes no incline on the edges at it, and its wheelchair, access and
+    indoor tags are kept as ext:osm_wheelchair, ext:osm_access and
+    ext:osm_indoor, so a router can refuse one OSM says is not usable. Every
+    other value of these tags, and every other highway value, is dropped.
+
+    kerb=* with no barrier=kerb on a highway=crossing or traffic_signals node
+    is not a curb node: that node is where the crossing meets the roadway's
+    centreline, and the tag describes the kerbs at the crossing's ends, not
+    a kerb at that point.
     """
     nodes = osm_nodes.copy()
     kerb = nodes["kerb"].map(lambda v: str(v).split(";")[0].strip().lower()) if "kerb" in nodes else pd.Series("", index=nodes.index)
     kerb = kerb.where(kerb.isin(_KERB_VALUES))
     barrier = nodes["barrier"].astype(str).str.lower() if "barrier" in nodes else pd.Series("", index=nodes.index)
+    highway = nodes["highway"].astype(str).str.lower() if "highway" in nodes else pd.Series("", index=nodes.index)
+    kerb = kerb.where((barrier == "kerb") | ~highway.isin(["crossing", "traffic_signals"]))
     is_curb = (barrier == "kerb") | kerb.notna()
     nodes["barrier"] = np.where(is_curb, "kerb", None)
     nodes["kerb"] = kerb
     tactile = nodes["tactile_paving"].astype(str).str.lower() if "tactile_paving" in nodes else pd.Series("", index=nodes.index)
     nodes["tactile_paving"] = tactile.where(is_curb & tactile.isin(_TACTILE_VALUES))
     if "highway" in nodes:
-        nodes["ext:osm_highway"] = nodes["highway"].where(nodes["highway"].astype(str).str.lower() == "elevator")
+        nodes["ext:osm_highway"] = nodes["highway"].where(highway == "elevator")
+        for tag in ("wheelchair", "access", "indoor"):
+            if tag in nodes:
+                value = nodes[tag].map(lambda v: None if pd.isna(v) else str(v).strip().lower())
+                nodes[f"ext:osm_{tag}"] = value.where(highway == "elevator")
     click.echo(f"    OSM node tags: {int(is_curb.sum()):,} kerbs "
                f"({kerb.value_counts().to_dict()}), "
                f"{int(nodes['tactile_paving'].notna().sum()):,} with tactile_paving, "
@@ -456,7 +469,7 @@ def _merge_node_group(group: pd.DataFrame, curb_fields: set) -> pd.Series:
 CURB_FIELDS = {"barrier", "kerb", "tactile_paving",
                "ext:ramp_id", "ext:corner_id", "ext:street_1", "ext:street_2",
                "ext:running_slope_pct", "ext:cross_slope_pct",
-               "ext:counter_slope_pct", "ext:dws_condition"}
+               "ext:counter_slope_pct", "ext:dws_condition", "ext:survey_date"}
 
 
 def _dedup_nodes(all_nodes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -479,6 +492,15 @@ def _dedup_nodes(all_nodes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         .reset_index()
     )
     return gpd.GeoDataFrame(merged, geometry="geometry", crs="EPSG:4326")
+
+
+def _pedestrian_edges(all_edges: gpd.GeoDataFrame, streets: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """The edges a person walks, as the file will hold them: every edge that
+    is not a street, with the node ids the endpoint merge left. The topology
+    report is made from these, so its component count is the file's."""
+    if "_id" not in streets.columns:
+        return all_edges
+    return all_edges[~all_edges["_id"].isin(set(streets["_id"]))]
 
 
 def _load_zones(path: Path) -> gpd.GeoDataFrame:
@@ -1189,11 +1211,9 @@ def run(sources: dict, build_cfg: dict, repo_root: Path) -> None:
     # Topology report: analyze pedestrian graph connectivity (exclude street edges
     # which are not part of the pedestrian routing graph).
     click.echo("\n  Computing connected components (pedestrian edges only)...")
-    pedestrian_for_topo = gpd.GeoDataFrame(
-        pd.concat([sidewalks, crossings, footways, rings], ignore_index=True),
-        geometry="geometry", crs="EPSG:4326"
-    )
-    _topology_report(pedestrian_for_topo, all_nodes, staged_dir, min_comp_size)
+    # all_edges, not the staged frames: the endpoint merge above joined
+    # components, and the staged frames still hold the ids from before it.
+    _topology_report(_pedestrian_edges(all_edges, streets), all_nodes, staged_dir, min_comp_size)
 
     # The ring rows have done their work; the zones ship as Polygons.
     if "_ring_of" in all_edges.columns:

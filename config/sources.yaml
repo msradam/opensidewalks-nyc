@@ -23,7 +23,7 @@ sources:
       # are unanchored, as in Overpass. Keep the filter on one line: folded
       # over two, YAML put a space inside the regex and "secondary" never
       # matched.
-      custom_filter: '["highway"~"footway|path|pedestrian|steps|residential|service|tertiary|secondary|primary|unclassified|cycleway|track|living_street"]["foot"!~"no"]["access"!~"no|private"]'
+      custom_filter: '["highway"~"footway|path|pedestrian|steps|residential|service|tertiary|secondary|primary|unclassified|cycleway|track|living_street"]["foot"!~"no|private"]["access"!~"no|private"]'
       retain_all: true
       simplify: false
     expected_geometry: LineString
@@ -146,34 +146,6 @@ sources:
         - name: "2014"
           url: https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/entwine/geoid18/4920
     expected_geometry: PointCloud
-
-  nyc_address_points:
-    description: >
-      NYC Address Points. ~900k geocoded address points covering all five boroughs.
-      Every addressed building entrance, keyed by house number, street name, borough,
-      and ZIP. Used by pipeline Stage 7 (build_address_index) to build the compact
-      Fuse.js offline address index (output/nyc-addresses.json). This supplements the
-      named-place POI index and enables routing to arbitrary street addresses such as
-      "85-26 123rd Street" (Queens block-house format) or "161 Amsterdam Avenue".
-    type: socrata
-    license: NYC Open Data terms of use (NYC Admin Code 23-502(d))
-    license_url: https://data.cityofnewyork.us/City-Government/NYC-Address-Points/g6pj-hd8k
-    retrieval:
-      method: socrata
-      domain: data.cityofnewyork.us
-      dataset_id: g6pj-hd8k
-      page_size: 10000
-      geometry_field: the_geom
-    expected_geometry: Point
-    key_fields:
-      - HouseNumber     # e.g. "85-26" (Queens block-house format) or "161"
-      - StreetName      # e.g. "123 STREET" or "AMSTERDAM AVENUE"
-      - BoroughName     # "MANHATTAN" | "BRONX" | "BROOKLYN" | "QUEENS" | "STATEN ISLAND"
-      - ZipCode
-      - latitude
-      - longitude
-    pipeline_stage: 7
-    output: output/nyc-addresses.json
 
   mta_ada_stations:
     description: >

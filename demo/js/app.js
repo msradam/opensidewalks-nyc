@@ -1,8 +1,15 @@
 /* Brownsville demo. Data comes from data/*.js, written by scripts/build_demo_data.py. */
 (function () {
   "use strict";
-  const D = window.DEMO;
+  const D = window.DEMO || {};
   const $ = (id) => document.getElementById(id);
+  if (typeof L === "undefined" || !D.meta || !D.network || !D.ramps || !D.routes) {
+    const note = document.createElement("p");
+    note.setAttribute("role", "alert");
+    note.textContent = "Part of this page did not load, so the map, routes and tables are missing. Reload the page to try again.";
+    document.querySelector("main").prepend(note);
+    return;
+  }
   const el = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -15,14 +22,15 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // One style table for the map and the legend, so they cannot drift apart.
-  // Every class differs in line pattern or shape as well as in color.
+  // Every class differs in line pattern, weight or shape as well as in color. A ramped crossing is a dash-dot
+  // line so that it does not rely on hue to stand apart from a level sidewalk, the other unbroken line.
   const LINE = {
     flat: { color: "#46627a", weight: 2, label: "Sidewalk or path, up to 5% incline" },
     slope: { color: "#8a5200", weight: 3.5, dashArray: "7 5", label: "Sidewalk or path, 5% to 8.3%" },
     steep: { color: "#a3172b", weight: 4.5, dashArray: "1 6", lineCap: "round", label: "Sidewalk or path, over 8.3%" },
     unknown: { color: "#6b6b6b", weight: 1.5, dashArray: "2 3", label: "Sidewalk or path, no incline value" },
     steps: { color: "#111111", weight: 5, dashArray: "2 3", lineCap: "butt", label: "Steps" },
-    ramped: { color: "#0f6b5c", weight: 3.5, label: "Crossing with a surveyed ramp near both ends" },
+    ramped: { color: "#0f6b5c", weight: 4.5, dashArray: "10 2 2 2", lineCap: "butt", label: "Crossing with a surveyed ramp near both ends" },
     unramped: { color: "#8c1d78", weight: 3.5, dashArray: "4 5", label: "Crossing with no surveyed ramp near one or both ends" },
   };
   // Ramp colors are not used by any line, all have at least 3:1 contrast with the map background, and each
@@ -35,6 +43,8 @@
     { shape: "triangle", color: "#c4001d", label: "DOT label: Non-Compliant" },
   ];
   const REBUILT = { shape: "diamond", color: "#6b3fa0", label: "Corner rebuilt after the survey (survey values may be out of date)" };
+  const BOUNDARY = { color: "#1b1f23", weight: 2, dashArray: "12 6", label: "Boundary of Brooklyn Community District 16" };
+  const STREET = { color: "#c4bfb3", weight: 5, label: "Street, drawn down the middle of the roadway" };
   const ROUTE = {
     ours: { color: "#0050a0", weight: 6, label: "This graph, wheelchair profile" },
     ors_wheelchair: { color: "#c2410c", weight: 5, dashArray: "11 7", label: "OpenRouteService wheelchair, plain OpenStreetMap" },
@@ -47,24 +57,30 @@
   const map = L.map("map", {
     renderer: canvas, zoomAnimation: !reduced, fadeAnimation: !reduced, markerZoomAnimation: !reduced,
     zoomSnap: 0.5, minZoom: 13, maxZoom: 20, attributionControl: true, zoomControl: false,
+    // On a phone one finger scrolls the page and two fingers move the map. The wheel zooms only while the map
+    // has focus, so scrolling the page past the map does not zoom it.
+    dragging: !L.Browser.mobile, scrollWheelZoom: false,
   });
+  map.on("focus", () => map.scrollWheelZoom.enable());
+  map.on("blur", () => map.scrollWheelZoom.disable());
   L.control.zoom({ zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out", zoomOutText: "-" }).addTo(map);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
   const bounds = L.latLngBounds(D.meta.bounds);
   map.fitBounds(bounds);
   map.setMaxBounds(bounds.pad(2));    // room to pan at the widest zoom
-  L.control.scale({ imperial: true, metric: true }).addTo(map);
+  // Top right: at phone width the attribution fills the bottom edge and would cover a scale bar there.
+  L.control.scale({ position: "topright", imperial: true, metric: true }).addTo(map);
   D.map = map;    // for the accessibility checks
 
   const pane = (name, z) => { map.createPane(name).style.zIndex = z; return name; };
   const routeCanvas = L.canvas({ pane: pane("routes", 450), padding: 0 });
 
-  L.polygon(D.meta.boundary, { renderer: canvas, color: "#1b1f23", weight: 2, dashArray: "12 6", fill: false, interactive: false }).addTo(map);
+  L.polygon(D.meta.boundary, { renderer: canvas, color: BOUNDARY.color, weight: BOUNDARY.weight, dashArray: BOUNDARY.dashArray, fill: false, interactive: false }).addTo(map);
 
   const streets = L.layerGroup();
   for (const [coords] of D.network.streets) {
-    L.polyline(coords, { renderer: canvas, color: "#c4bfb3", weight: 5, interactive: false }).addTo(map);
+    L.polyline(coords, { renderer: canvas, color: STREET.color, weight: STREET.weight, interactive: false }).addTo(map);
   }
   for (const [name, lat, lon] of D.network.street_labels) {
     L.tooltip({ permanent: true, direction: "center", className: "street-label", interactive: false, opacity: 1 })
@@ -181,6 +197,11 @@
   legend.append(el("div", {}, shapeSample(REBUILT, true), el("span", {}, REBUILT.label)));
   legend.append(el("h3", {}, "Routes for the selected trip"));
   for (const s of Object.values(ROUTE)) legend.append(el("div", {}, lineSample(s), el("span", {}, s.label)));
+  const endSample = svg('<circle cx="11" cy="8" r="7" fill="#1b1f23"/><text x="11" y="12" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#fff">A</text>' +
+    '<circle cx="29" cy="8" r="7" fill="#1b1f23"/><text x="29" y="12" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#fff">B</text>');
+  legend.append(el("div", {}, endSample, el("span", {}, "Start (A) and end (B) of the selected trip")));
+  legend.append(el("h3", {}, "Also on the map"));
+  for (const s of [BOUNDARY, STREET]) legend.append(el("div", {}, lineSample(s), el("span", {}, s.label)));
 
   /* ---------- routes ---------- */
   const routeLayer = L.layerGroup().addTo(map);
@@ -200,8 +221,11 @@
       all.push(...o.coords);
     }
     for (const [letter, p, name] of [["A", r.from, "Start"], ["B", r.to, "End"]]) {
-      L.marker([p.lat, p.lon], { keyboard: false, title: `${name}: ${p.name}`, alt: `${name}: ${p.name}`,
+      const end = L.marker([p.lat, p.lon], { keyboard: false, title: `${name}: ${p.name}`, alt: `${name}: ${p.name}`,
         icon: L.divIcon({ className: `end-marker end-${letter.toLowerCase()}`, iconSize: [28, 28], html: "" }) }).addTo(routeLayer);
+      // A div icon takes no alt text, so name it for screen readers here.
+      end.getElement().setAttribute("role", "img");
+      end.getElement().setAttribute("aria-label", `${name}: ${p.name}`);
       all.push([p.lat, p.lon]);
     }
     if (move) map.fitBounds(L.latLngBounds(all).pad(0.15), { animate: !reduced });

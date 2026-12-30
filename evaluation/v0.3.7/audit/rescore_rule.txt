@@ -1,0 +1,6 @@
+ends in sample 400 | end nodes found in v0.3.7 by _id 400
+v0.3.7 end node is: {'surveyed ramp': 337, 'osm kerb=lowered': 14, 'osm kerb=flush': 6, None: 35, 'osm kerb=None': 5, 'osm kerb=raised': 3}
+v0.3.7 rule (survey ramps and OSM lowered/flush kerbs within 5 m): says ramped 176, rated ramped among them 164 (precision 0.932), false pass 12, missed 0, both no 15, left out (unclear) 9
+   false passes (n, ratings, nearest m at A and B): [(7, ['no', 'no'], [0.0, 0.0]), (9, ['yes', 'no'], [0.0, 0.0]), (34, ['no', 'yes'], [0.0, 0.0]), (38, ['no', 'no'], [0.0, 0.0]), (104, ['yes', 'no'], [0.0, 0.0]), (105, ['yes', 'no'], [2.66, 3.79]), (127, ['no', 'yes'], [2.32, 2.43]), (145, ['no', 'yes'], [0.0, 0.0]), (166, ['no', 'no'], [0.0, 0.0]), (172, ['no', 'yes'], [2.31, 0.0]), (174, ['yes', 'no'], [0.0, 2.31]), (195, ['no', 'yes'], [2.74, 0.0])]
+v0.3.7 positions, survey ramps only within 5 m: says ramped 166, rated ramped among them 164 (precision 0.988), false pass 2, missed 0, both no 25, left out (unclear) 9
+   false passes (n, ratings, nearest m at A and B): [(105, ['yes', 'no'], [2.66, 3.79]), (127, ['no', 'yes'], [2.32, 2.43])]

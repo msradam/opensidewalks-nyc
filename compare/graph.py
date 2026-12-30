@@ -83,6 +83,7 @@ def build(layer, out):
         incline=np.array([np.nan if p["incline"] is None else p["incline"] for p in props]),
         width=np.array([np.nan if p["width"] is None else p["width"] for p in props]),
         curbramps=np.array([bool(p["curbramps"]) for p in props]),
+        sidewalk=np.array([bool(p.get("sidewalk")) for p in props]),
         borough=np.array([p["ext_borough"] or "" for p in props]),
         surface=np.array([p["surface"] or "" for p in props]),
         name=np.array([p["description"] if not str(p["description"]).startswith(p["subclass"]) else "" for p in props]),

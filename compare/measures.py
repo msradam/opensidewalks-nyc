@@ -117,7 +117,10 @@ def audit(g, edges):
 
     Barriers are what the wheelchair profile refuses: steps, a crossing with
     no surveyed ramp within reach of both ends, an edge steeper than the
-    limits in the direction of travel, and a street centreline.
+    limits in the direction of travel, and a street centreline. A street
+    OSM tags as having a sidewalk along it is one the profile walks, so it
+    is not a barrier and its length is not in street_m; it is held to the
+    incline limits like any edge the profile walks.
     """
     e = np.asarray(edges, dtype=int)
     if len(e) == 0:
@@ -125,8 +128,10 @@ def audit(g, edges):
     kind, inc = g.kind[e], g.incline[e]
     steps = kind == "steps"
     no_ramp = (kind == "crossing") & ~g.curbramps[e]
-    steep = ~steps & (kind != "street") & ((inc > UPHILL) | (inc < DOWNHILL))
-    street = kind == "street"
+    # A graph file built before the layer had the sidewalk field has none.
+    walked = g.sidewalk[e] if hasattr(g, "sidewalk") else np.zeros(len(e), bool)
+    street = (kind == "street") & ~walked
+    steep = ~steps & ~street & ((inc > UPHILL) | (inc < DOWNHILL))
     why = np.select([steps, no_ramp, steep, street], ["steps", "crossing_no_ramp", "over_incline", "street"], "")
     barred = np.flatnonzero(why != "")
     first = {"edge": int(e[barred[0]]), "why": str(why[barred[0]])} if len(barred) else None

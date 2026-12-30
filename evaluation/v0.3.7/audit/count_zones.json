@@ -1,0 +1,43 @@
+{
+ "path": "/Users/msradam/opensidewalks-nyc/release-assets-v0.3.7/nyc-osw-osw-split.zip",
+ "member": "nyc.zones.geojson",
+ "bad_parse": 0,
+ "head": "{\"$schema\":\"https://sidewalks.washington.edu/opensidewalks/0.3/schema.json\",\"type\":\"FeatureCollection\",\"dataSource\":{\"name\":\"OpenStreetMap, NYC DOT Pedestrian Ramp Locations, NYC Planimetric Sidewalks, NYC 2017 LiDAR (terrain model and point clouds)\",\"url\":\"https://github.com/msradam/opensidewalks-nyc\",\"license\":\"ODbL-1.0\",\"licenseUrl\":\"https://opendatacommons.org/licenses/odbl/1-0/\",\"attribution\":\"Pedestrian network from OpenSidewalks NYC, an independent dataset in the OpenSidewalks Schema, ODbL-1.0. Map data \\u00a9 OpenStreetMap contributors (openstreetmap.org/copyright). Also from NYC DOT and NYC OTI data on NYC Open Data, and LiDAR from NYS GIS and NOAA.\",\"osmExtract\":{\"url\":\"https://download.geofabrik.de/north-america/us/new-york-261001.osm.pbf\",\"sha256\":\"1214968b2c988e13ee6a6bde6b9c9891337a588475b7fd2ac1939e175073d8b7\",\"dataTimestamp\":\"2026-10-01T20:22:06Z\"}},\"dataTimestamp\":\"2026-10-01T20:22:06Z\",\"pipelineVersion\":{\"name\":\"opensidewalks-nyc\",\"version\":\"0.3.7+nyc.1\",\"url\":\"https://github.com/msradam/opensidewalks-nyc/tree/c442658\",\"gitSHA\":\"c442658\",\"builtAt\":\"2026-10-06T02:49:13.077314+00:00\"},\"features\":[",
+ "counts": {
+  "features": 2201,
+  "zone_with_w_id": 2201,
+  "zone_w_id_refs": 41826
+ },
+ "edge_class_highway_footway": {},
+ "keys": {
+  "('Polygon', '_id')": 2201,
+  "('Polygon', '_w_id')": 2201,
+  "('Polygon', 'highway')": 2201,
+  "('Polygon', 'ext:source')": 2201,
+  "('Polygon', 'ext:source_timestamp')": 2201,
+  "('Polygon', 'ext:pipeline_version')": 2201,
+  "('Polygon', 'ext:borough')": 2201,
+  "('Polygon', 'ext:osm_id')": 2201,
+  "('Polygon', 'surface')": 1556,
+  "('Polygon', 'ext:osm_highway')": 265,
+  "('Polygon', 'name')": 66,
+  "('Polygon', 'ext:structure')": 44,
+  "('Polygon', 'foot')": 18
+ },
+ "geom": {
+  "Polygon": 2201
+ },
+ "source": {
+  "('Polygon', 'osm_walk')": 2201
+ },
+ "borough": {
+  "('Polygon', 'MN')": 1460,
+  "('Polygon', 'BK')": 398,
+  "('Polygon', 'QN')": 160,
+  "('Polygon', 'BX')": 122,
+  "('Polygon', 'SI')": 61
+ },
+ "pipeline_version": {
+  "0.3.7+nyc.1": 2201
+ }
+}

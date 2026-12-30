@@ -147,6 +147,37 @@ def test_audit_names_the_first_barrier_and_respects_direction():
     assert audit(g, street)["street_m"] > 99
 
 
+def test_audit_does_not_flag_a_street_the_profile_walks():
+    # Two streets side by side: OSM says the first has a sidewalk along it
+    # (the layer's sidewalk field is 1), and says nothing of the second.
+    import compare.graph as cg
+    cg.MIN_NETWORK_EDGES = 1
+    tagged = [feat("w", "A", "B", ll(0, 0), ll(100, 0), subclass="street", footway=None),
+              feat("wr", "B", "A", ll(100, 0), ll(0, 0), subclass="street", footway=None)]
+    for f in tagged:
+        f["properties"]["sidewalk"] = 1
+    bare = [feat("n", "C", "D", ll(0, 30), ll(100, 30), subclass="street", footway=None),
+            feat("nr", "D", "C", ll(100, 30), ll(0, 30), subclass="street", footway=None)]
+    steep = [feat("h", "E", "F", ll(0, 60), ll(100, 60), subclass="street", footway=None, incline=0.2)]
+    steep[0]["properties"]["sidewalk"] = 1
+    with tempfile.TemporaryDirectory() as d:
+        layer, npz = Path(d) / "layer.geojson", Path(d) / "g.npz"
+        layer.write_text(json.dumps({"features": tagged + bare + steep}))
+        build(layer, npz)
+        g = Graph(npz)
+    m = Matcher(g)
+    walked, _ = m.match(line([ll(0, 0), ll(100, 0)]))
+    a = audit(g, walked)
+    assert a["street_m"] == 0 and a["first_barrier"] is None, a
+    centreline, _ = m.match(line([ll(0, 30), ll(100, 30)]))
+    a = audit(g, centreline)
+    assert a["street_m"] > 99 and a["first_barrier"]["why"] == "street", a
+    # A street the profile walks is held to the incline limits.
+    hill, _ = m.match(line([ll(0, 60), ll(100, 60)]))
+    a = audit(g, hill)
+    assert a["over_incline"] == 1 and a["first_barrier"]["why"] == "over_incline", a
+
+
 def test_overlap_and_parting():
     a = line([ll(0, 0), ll(100, 0), ll(100, 100)])
     b = line([ll(0, 0), ll(100, 0), ll(200, 0)])

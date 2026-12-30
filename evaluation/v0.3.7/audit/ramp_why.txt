@@ -1,0 +1,13 @@
+  12,715     of those, a crossing end is within 5 m
+     640     of those, the nearest vertex holds NO surveyed ramp
+  13,591     of those, the nearest vertex holds a surveyed ramp
+ 166,310  attached | on a crossing end
+   2,470  attached | on an inner crossing node
+     832  attached | on an inner crossing node | a crossing end IS within 5 m of the survey position
+   1,638  attached | on an inner crossing node | no crossing end within 5 m
+  16,159  attached | on no crossing node
+  11,082  attached | on no crossing node | a crossing end IS within 5 m of the survey position
+   5,077  attached | on no crossing node | no crossing end within 5 m
+  14,231  unattached | a pedestrian vertex is within 5 m (taken by another ramp)
+  18,509  unattached | no pedestrian vertex within 5 m of the survey position
+unattached by ext:borough {'BX': 11237, 'BK': 2555, 'MN': 4851, 'QN': 12427, 'SI': 1670}

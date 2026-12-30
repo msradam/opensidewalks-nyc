@@ -1,0 +1,18 @@
+name: tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      # uv.lock pins every package; --locked fails if it is out of date.
+      - run: uv sync --locked
+      - run: uv run pytest -q tests

@@ -11,6 +11,10 @@ keywords = ["opensidewalks", "nyc", "pedestrian", "accessibility", "routing", "g
 dependencies = [
     "click>=8.1",
     "geopandas>=1.0",
+    # The node dedup in Stage 4 relies on pandas 3 leaving the grouping
+    # column out of groupby().apply() groups.
+    "pandas>=3.0",
+    "numpy>=1.26",
     "shapely>=2.0",
     "osmnx>=2.0",
     "osmium>=4.0",
@@ -29,6 +33,14 @@ dependencies = [
 
 [project.optional-dependencies]
 notebook = ["jupyter", "matplotlib", "folium", "contextily"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+# uv.lock holds the versions the v0.3.7 release was built with: nothing
+# published after this date is resolved. Move the date to take newer packages.
+[tool.uv]
+exclude-newer = "2026-10-04T00:00:00Z"
 
 [tool.hatch.build.targets.wheel]
 packages = ["pipeline"]

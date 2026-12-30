@@ -1,0 +1,95 @@
+{
+ "path": "/Users/msradam/opensidewalks-nyc/release-assets-v0.3.7/nyc-osw-osw-split.zip",
+ "member": "nyc.edges.geojson",
+ "bad_parse": 0,
+ "head": "{\"$schema\":\"https://sidewalks.washington.edu/opensidewalks/0.3/schema.json\",\"type\":\"FeatureCollection\",\"dataSource\":{\"name\":\"OpenStreetMap, NYC DOT Pedestrian Ramp Locations, NYC Planimetric Sidewalks, NYC 2017 LiDAR (terrain model and point clouds)\",\"url\":\"https://github.com/msradam/opensidewalks-nyc\",\"license\":\"ODbL-1.0\",\"licenseUrl\":\"https://opendatacommons.org/licenses/odbl/1-0/\",\"attribution\":\"Pedestrian network from OpenSidewalks NYC, an independent dataset in the OpenSidewalks Schema, ODbL-1.0. Map data \\u00a9 OpenStreetMap contributors (openstreetmap.org/copyright). Also from NYC DOT and NYC OTI data on NYC Open Data, and LiDAR from NYS GIS and NOAA.\",\"osmExtract\":{\"url\":\"https://download.geofabrik.de/north-america/us/new-york-261001.osm.pbf\",\"sha256\":\"1214968b2c988e13ee6a6bde6b9c9891337a588475b7fd2ac1939e175073d8b7\",\"dataTimestamp\":\"2026-10-01T20:22:06Z\"}},\"dataTimestamp\":\"2026-10-01T20:22:06Z\",\"pipelineVersion\":{\"name\":\"opensidewalks-nyc\",\"version\":\"0.3.7+nyc.1\",\"url\":\"https://github.com/msradam/opensidewalks-nyc/tree/c442658\",\"gitSHA\":\"c442658\",\"builtAt\":\"2026-10-06T02:49:13.077314+00:00\"},\"features\":[",
+ "counts": {
+  "features": 2806326,
+  "edge_with_incline": 2800654,
+  "edge_with_width": 827034,
+  "edge_incline_over_8.33pct": 56018,
+  "edge_without_incline": 5672
+ },
+ "edge_class_highway_footway": {
+  "('footway', 'sidewalk')": 933174,
+  "('footway', None)": 457924,
+  "('footway', 'crossing')": 437940,
+  "('residential', None)": 418886,
+  "('service', None)": 289376,
+  "('secondary', None)": 89644,
+  "('tertiary', None)": 71658,
+  "('primary', None)": 58632,
+  "('unclassified', None)": 21042,
+  "('steps', None)": 15470,
+  "('pedestrian', None)": 11402,
+  "('living_street', None)": 1178
+ },
+ "keys": {
+  "('LineString', '_id')": 2806326,
+  "('LineString', '_u_id')": 2806326,
+  "('LineString', '_v_id')": 2806326,
+  "('LineString', 'highway')": 2806326,
+  "('LineString', 'ext:source')": 2806326,
+  "('LineString', 'ext:source_timestamp')": 2806326,
+  "('LineString', 'ext:pipeline_version')": 2806326,
+  "('LineString', 'ext:borough')": 2806326,
+  "('LineString', 'ext:osm_id')": 2806326,
+  "('LineString', 'incline')": 2800654,
+  "('LineString', 'footway')": 1371114,
+  "('LineString', 'surface')": 1203950,
+  "('LineString', 'width')": 827034,
+  "('LineString', 'name')": 750376,
+  "('LineString', 'crossing:markings')": 400416,
+  "('LineString', 'ext:sidewalk')": 344718,
+  "('LineString', 'ext:sidewalk_right')": 294864,
+  "('LineString', 'ext:sidewalk_left')": 288700,
+  "('LineString', 'ext:osm_highway')": 81164,
+  "('LineString', 'foot')": 75314,
+  "('LineString', 'ext:structure')": 21166,
+  "('LineString', 'ext:incline_unknown')": 2042
+ },
+ "geom": {
+  "LineString": 2806326
+ },
+ "source": {
+  "('LineString', 'osm_walk')": 2806326
+ },
+ "borough": {
+  "('LineString', 'QN')": 938604,
+  "('LineString', 'BK')": 647280,
+  "('LineString', 'SI')": 526002,
+  "('LineString', 'BX')": 348642,
+  "('LineString', 'MN')": 345798
+ },
+ "ext_sidewalk": {
+  "None": 2461608,
+  "separate": 307240,
+  "both": 17460,
+  "no": 14342,
+  "right": 4358,
+  "left": 1300,
+  "yes": 18
+ },
+ "incline_unknown": {
+  "None": 2804284,
+  "yes": 2042
+ },
+ "brunnel": {
+  "None": 2806326
+ },
+ "sidewalk_by_borough": {
+  "QN": 320250,
+  "BK": 229354,
+  "SI": 207432,
+  "BX": 92904,
+  "MN": 83234
+ },
+ "pipeline_version": {
+  "0.3.7+nyc.1": 2806326
+ },
+ "sidewalk_width_edges": 818686,
+ "sidewalk_width_median": 3.12,
+ "ramp_nodes_total": 217679,
+ "ramp_nodes_that_are_edge_endpoint": 184832,
+ "ramp_endpoint_share": 0.8491
+}

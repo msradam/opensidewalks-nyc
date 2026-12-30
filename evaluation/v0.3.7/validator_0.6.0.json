@@ -1,0 +1,21 @@
+{
+ "validator": "python-osw-validation",
+ "validator_version": "0.6.0",
+ "geopandas": "0.14.4",
+ "python": "3.11.16",
+ "run_at": "2026-12-30T01:26:00Z",
+ "seconds": 305,
+ "max_resident_bytes": 11392712704,
+ "is_valid": true,
+ "errors": [],
+ "error_count": 0,
+ "input": "nyc-osw-osw-split.zip",
+ "input_sha256": "984b4cf91eb5836d58b63b3b615a1b87812e23ba26d2189bdb86f7f1ab41cefb",
+ "input_members": [
+  "nyc.nodes.geojson",
+  "nyc.edges.geojson",
+  "nyc.zones.geojson"
+ ],
+ "command": "uv run --no-project --isolated --python 3.11 --with python-osw-validation==0.6.0 python -I run.py ZIP OUT: OSWValidation(zip).validate()",
+ "note": "Run on a copy of the published release asset. Versions 0.5.1 and 0.5.2 were not run. The file declares OpenSidewalks Schema 0.3; this says nothing about schema 0.4."
+}

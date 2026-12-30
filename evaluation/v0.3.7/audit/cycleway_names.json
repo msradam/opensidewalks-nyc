@@ -1,0 +1,179 @@
+{
+ "edges_read": 2806326,
+ "cycleway_edges_with_no_foot_tag": 3622,
+ "by_footway_value": {
+  "sidewalk": 64,
+  "crossing": 430,
+  "footway": 3128
+ },
+ "names_top_40": [
+  [
+   "(no name)",
+   1070
+  ],
+  [
+   "Laurelton Greenway",
+   246
+  ],
+  [
+   "Hudson River Greenway",
+   200
+  ],
+  [
+   "Ocean Parkway Bike Path",
+   168
+  ],
+  [
+   "Harlem River Drive Greenway",
+   136
+  ],
+  [
+   "Flushing Avenue",
+   126
+  ],
+  [
+   "Fort George Hill",
+   106
+  ],
+  [
+   "Jamaica Bay Greenway",
+   88
+  ],
+  [
+   "Kent Avenue",
+   84
+  ],
+  [
+   "Edgewater Road Protected Bike Lane",
+   78
+  ],
+  [
+   "Bronx River Greenway",
+   72
+  ],
+  [
+   "Mosholu-Pelham Greenway",
+   68
+  ],
+  [
+   "Park Circle",
+   68
+  ],
+  [
+   "Meeker Avenue",
+   64
+  ],
+  [
+   "20th Avenue",
+   64
+  ],
+  [
+   "Tillary Street",
+   62
+  ],
+  [
+   "East River Esplanade",
+   58
+  ],
+  [
+   "Bloomingdale Park Greenway",
+   52
+  ],
+  [
+   "East River Greenway",
+   48
+  ],
+  [
+   "Brooklyn Bridge Park Greenway",
+   46
+  ],
+  [
+   "Park Row",
+   40
+  ],
+  [
+   "Madison Avenue Bridge",
+   40
+  ],
+  [
+   "Belt Parkway Bike Path",
+   40
+  ],
+  [
+   "Cadman Plaza East",
+   34
+  ],
+  [
+   "Clinton Street",
+   32
+  ],
+  [
+   "South 4th Street",
+   30
+  ],
+  [
+   "Kissena Park Greenway",
+   28
+  ],
+  [
+   "Snug Harbor Greenway",
+   28
+  ],
+  [
+   "East 124th Street",
+   24
+  ],
+  [
+   "Prospect Park West Bike Path",
+   24
+  ],
+  [
+   "Laurel Hill Boulevard",
+   24
+  ],
+  [
+   "South 5th Place",
+   22
+  ],
+  [
+   "Randalls Island Greenway",
+   18
+  ],
+  [
+   "Goethals Road North",
+   18
+  ],
+  [
+   "Hell Gate Greenway Path Connector",
+   16
+  ],
+  [
+   "Skillman Avenue",
+   16
+  ],
+  [
+   "Bruckner Boulevard",
+   16
+  ],
+  [
+   "La Tourette Park Greenway",
+   16
+  ],
+  [
+   "New Springville Greenway",
+   14
+  ],
+  [
+   "Eastern Parkway",
+   14
+  ]
+ ],
+ "one_sided_street_edges": 5658,
+ "one_sided_edges_whose_reverse_twin_has_the_same_side": 5658,
+ "edges_with_foot_private_by_highway": {
+  "footway": 750,
+  "pedestrian": 234,
+  "service": 216,
+  "unclassified": 10
+ }
+}

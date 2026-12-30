@@ -3,7 +3,7 @@
 Every feature written to staged/output carries:
   ext:source            . Source_id from sources.yaml
   ext:source_timestamp  . ISO-8601 datetime when that source was retrieved
-  ext:pipeline_version  . Git SHA of the pipeline commit that produced this run
+  ext:pipeline_version  . The package version (pyproject.toml) that produced this run
 
 The manifest at data/raw/manifest.json records retrieval timestamps per source.
 """

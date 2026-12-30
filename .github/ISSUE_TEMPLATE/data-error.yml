@@ -40,10 +40,10 @@ body:
     id: detail
     attributes:
       label: Details
-      description: When you saw it, what you compared with, a photo if you have one. If the error is in OpenStreetMap and you have fixed it there, say so.
+      description: When you saw it, what you compared with, a photo if you have one. If the error is in OpenStreetMap and you have fixed it there, say so. A fix in OpenStreetMap must come from a source OpenStreetMap may use (your own survey, Mapillary, KartaView, the imagery its editors offer), not from Google Street View or Google Maps.
   - type: input
     id: version
     attributes:
       label: Dataset version
       description: From the file root (`pipelineVersion.version`) or the release page, if you know it.
-      placeholder: "0.3.7-nyc.1"
+      placeholder: "0.3.7+nyc.1"

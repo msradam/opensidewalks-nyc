@@ -200,7 +200,7 @@ def test_sources_manifest_describes_the_survey_and_carries_no_public_domain_labe
     assert not [k for k, s in sources.items() if "public domain" in s["license"].lower()]
 
 
-def test_version_is_0_3_6():
+def test_installed_version_matches_pyproject():
     with open(ROOT / "pyproject.toml", "rb") as f:
         assert tomllib.load(f)["project"]["version"] == "0.3.7+nyc.1"
     # The installed metadata, which ext:pipeline_version is read from, follows

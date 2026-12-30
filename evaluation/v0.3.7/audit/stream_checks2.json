@@ -1,0 +1,22 @@
+{
+ "    through nodes by pedestrian kind|non-service street|footway": 279,
+ "    through nodes by pedestrian kind|non-service street|pedestrian": 27,
+ "    through nodes by pedestrian kind|non-service street|sidewalk": 834,
+ "    through nodes by pedestrian kind|non-service street|steps": 4,
+ "    through nodes by pedestrian kind|service road only|footway": 978,
+ "    through nodes by pedestrian kind|service road only|pedestrian": 57,
+ "    through nodes by pedestrian kind|service road only|sidewalk": 17584,
+ "    through nodes by pedestrian kind|service road only|steps": 22,
+ "  of those, pedestrian edges on one side|non-service street": 2322,
+ "  of those, pedestrian edges on one side|service road only": 3682,
+ "  of those, pedestrian edges on two or more sides|non-service street": 1122,
+ "  of those, pedestrian edges on two or more sides|service road only": 18593,
+ "proxy street nodes": 11646,
+ "proxy street nodes reachable from the pedestrian network (either way)": 3391,
+ "proxy street nodes that are a crossing node": 3234,
+ "proxy street nodes touched by a non-crossing pedestrian edge": 164,
+ "street nodes touched by a non-crossing pedestrian edge|non-service street|also a crossing node": 85,
+ "street nodes touched by a non-crossing pedestrian edge|non-service street|no crossing edge at the node": 3444,
+ "street nodes touched by a non-crossing pedestrian edge|service road only|also a crossing node": 35,
+ "street nodes touched by a non-crossing pedestrian edge|service road only|no crossing edge at the node": 22275
+}

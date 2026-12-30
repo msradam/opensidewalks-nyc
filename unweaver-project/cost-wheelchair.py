@@ -2,9 +2,10 @@
 # (https://github.com/nbolten/unweaver, Copyright Nick Bolten, Apache License
 # 2.0). Changes by OpenSidewalks NYC (Adam Munawar Rahman, 2026): the function
 # refuses steps and street centrelines (the subclass test below) unless OSM
-# says the street has a sidewalk along it, and reads an edge marked
-# incline_unknown as steeper than any limit; the uphill and downhill limits
-# are the example's. This notice is the one Apache-2.0 section 4(b) asks for
+# says the street has a sidewalk along it, reads an edge marked
+# incline_unknown as steeper than any limit, and refuses an edge at an
+# elevator OSM tags wheelchair=no or closed to the public; the uphill and
+# downhill limits are the example's. This notice is the one Apache-2.0 section 4(b) asks for
 # on a modified file.
 def cost_fun_generator(G, avoidCurbs=True, uphill=0.083, downhill=-0.1):
     def cost_fun(u, v, d):
@@ -18,6 +19,11 @@ def cost_fun_generator(G, avoidCurbs=True, uphill=0.083, downhill=-0.1):
         # sidewalk beside it: its length and incline are the street's, and
         # its intersections have no crossing, so no kerb is checked there.
         if d["subclass"] == "street" and not d.get("sidewalk"):
+            return None
+        # An elevator OpenStreetMap tags wheelchair=no, or access=no or
+        # private, is not one to route a wheelchair through. An elevator
+        # with no such tag passes: nothing here knows if it is in service.
+        if d.get("elevator_barred"):
             return None
         # No curb ramps? No route
         if d["footway"] == "crossing" and not d["curbramps"]:

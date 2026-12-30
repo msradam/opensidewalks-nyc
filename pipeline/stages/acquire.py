@@ -1,10 +1,11 @@
-"""Stage 1: Acquire raw data from all five sources.
+"""Stage 1: Acquire raw data from every source.
 
 Input:  config/sources.yaml, config/build.yaml
 Output: data/raw/{source_id}/ files + data/raw/manifest.json
 
-Caches by content hash. Re-running skips files that haven't changed upstream.
-All raw files are stored as-downloaded; no transformation happens here.
+The OSM extract and the terrain tiles are kept between runs (the extract is
+checked against its pinned SHA-256 each time); every Socrata source is
+downloaded again on each run. The manifest records a SHA-256 of each file.
 
 OSM data is read from one dated regional extract (pinned by URL and SHA-256 in
 sources.yaml), cut per borough, and saved as a merged nodes/edges GeoJSON pair.
@@ -31,6 +32,7 @@ import yaml
 from shapely.geometry import mapping, shape
 from tqdm import tqdm
 
+from pipeline import __version__
 from pipeline.utils.provenance import load_manifest, save_manifest, record_source
 
 
@@ -173,6 +175,7 @@ def acquire_boroughs(source_cfg: dict, out_dir: Path, app_token: str | None,
     dataset_id = retrieval["dataset_id"]
     geom_field = retrieval["geometry_field"]
 
+    method, from_cache = "socrata", False
     try:
         rows = _socrata_fetch_all(domain, dataset_id, app_token,
                                   page_size=retrieval.get("page_size", 10))
@@ -186,6 +189,14 @@ def acquire_boroughs(source_cfg: dict, out_dir: Path, app_token: str | None,
     except Exception as exc:
         click.echo(f"    Socrata failed ({exc}), falling back to OSMnx geocoding...")
         import time
+        method = "osmnx_geocode"
+        # Nominatim's usage policy asks each application to name itself.
+        ox.settings.http_user_agent = f"opensidewalks-nyc/{__version__}"
+        # OSMnx keeps each Nominatim answer in its cache folder and reads it
+        # from there on a later run. No new file there after the calls means
+        # every polygon came from the cache, not from Nominatim today.
+        cache = Path(ox.settings.cache_folder)
+        cached_before = set(cache.glob("*.json"))
         fallback_queries = retrieval.get("fallback_queries", [])
         gdfs = []
         for query in fallback_queries:
@@ -210,10 +221,14 @@ def acquire_boroughs(source_cfg: dict, out_dir: Path, app_token: str | None,
         raw_bytes = merged.to_json(indent=2).encode()
         out_file.write_bytes(raw_bytes)
         click.echo(f"    Saved {len(merged)} borough polygons via OSMnx fallback")
+        from_cache = not (set(cache.glob("*.json")) - cached_before)
 
     content_hash = _sha256_bytes(raw_bytes)
     record_source(manifest, "nyc_boroughs", str(out_file), content_hash,
                   row_count=len(json.loads(raw_bytes).get("features", [])))
+    # content_hash is the SHA-256 of the polygons as saved; these two say
+    # where they came from.
+    manifest["nyc_boroughs"].update(method=method, from_osmnx_cache=from_cache)
     click.echo(f"    Saved: {out_file}")
     return out_file
 
@@ -288,8 +303,9 @@ EXTRA_WAY_TAGS = ["footway", "crossing", "crossing:markings", "surface", "sidewa
                   "sidewalk:left", "sidewalk:right", "sidewalk:both",
                   "tactile_paving", "kerb", "foot", "wheelchair", "layer"]
 # OSM node tags kept beyond OSMnx's default (ref, highway): a kerb mapped on
-# a crossing's end, and highway=elevator, which OSMnx's default already keeps.
-EXTRA_NODE_TAGS = ["barrier", "kerb", "tactile_paving"]
+# a crossing's end, and highway=elevator, which OSMnx's default already keeps,
+# with the three tags that say who can use that elevator.
+EXTRA_NODE_TAGS = ["barrier", "kerb", "tactile_paving", "wheelchair", "access", "indoor"]
 
 
 def acquire_osm(source_cfg: dict, boroughs_file: Path, out_dir: Path,

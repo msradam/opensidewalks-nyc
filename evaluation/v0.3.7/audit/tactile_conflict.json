@@ -1,0 +1,38 @@
+{
+ "surveyed_ramp_nodes": 217679,
+ "with_osm_tactile_paving_beside": 62054,
+ "survey_value_against_osm_value": {
+  "survey yes | osm yes": 29708,
+  "survey no | osm yes": 25679,
+  "survey no | osm no": 6277,
+  "survey yes | osm no": 351,
+  "survey None | osm yes": 14,
+  "survey no | osm primitive": 13,
+  "survey None | osm no": 12
+ },
+ "keys_on_ramp_nodes": {
+  "_id": 217679,
+  "kerb": 217679,
+  "barrier": 217679,
+  "ext:borough": 217679,
+  "ext:source": 217679,
+  "ext:pipeline_version": 217679,
+  "ext:source_timestamp": 217679,
+  "ext:dws_condition": 217679,
+  "ext:ramp_id": 217679,
+  "ext:corner_id": 217679,
+  "ext:street_1": 217670,
+  "ext:elevation_m": 217668,
+  "tactile_paving": 217535,
+  "ext:street_2": 216428,
+  "ext:running_slope_pct": 212194,
+  "ext:cross_slope_pct": 212111,
+  "ext:counter_slope_pct": 212098,
+  "ext:osm_kerb": 85117,
+  "ext:osm_tactile_paving": 62054,
+  "ext:elevation_source": 449
+ },
+ "ext_source_timestamp_values": {
+  "2026-10-06T00:26:06.628000+00:00": 217679
+ }
+}

@@ -36,7 +36,7 @@ from shapely.ops import linemerge
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-from osw_to_unweaver import RAMP_REACH_M, crossing_ends
+from osw_to_unweaver import PASSABLE_KERBS, RAMP_REACH_M, crossing_ends
 
 from compare.graph import EAST, NORTH, Graph, metres
 from compare.measures import Matcher, line
@@ -122,8 +122,9 @@ class Network:
         self.street_geoms = [LineString(metres([c[:2] for c in f["geometry"]["coordinates"]])) for f in named]
         self.street_names = [f["properties"]["name"] for f in named]
         self.street_tree = STRtree(self.street_geoms)
-        curb = {f["properties"]["_id"] for f in feats if f["geometry"]["type"] == "Point" and f["properties"].get("barrier") == "kerb"}
-        groups, self.ends = crossing_ends(feats, curb, self.nodes, RAMP_REACH_M)
+        curb = {f["properties"]["_id"] for f in feats if f["geometry"]["type"] == "Point" and f["properties"].get("kerb") in PASSABLE_KERBS}
+        raised = {f["properties"]["_id"] for f in feats if f["geometry"]["type"] == "Point" and f["properties"].get("kerb") == "raised"}
+        groups, self.ends = crossing_ends(feats, curb, self.nodes, RAMP_REACH_M, raised)
         self.group_of = {eid: g for g, eids in groups.items() for eid in eids}
         self.groups = groups
         self.ramps = ramps

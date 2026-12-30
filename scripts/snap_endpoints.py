@@ -7,8 +7,8 @@ python-osw-validation >= 0.4.0 validates that each edge's start/end coordinate
 matches the coordinate of the node referenced by _u_id / _v_id. The pipeline's
 endpoint merge (pipeline/stages/assemble.py, _merge_near_endpoints) remaps
 _u_id/_v_id to canonical node IDs without moving the edge's terminal vertices,
-leaving gaps that 0.4.x flags (typically 1 to 4 m, occasionally tens of metres
-where the merge chains several endpoints). This pass snaps every edge endpoint
+leaving gaps that 0.4.x flags (never more than the merge tolerance, 2 m, on
+the dead ends and component bridges the merge moves). This pass snaps every edge endpoint
 to its node coordinate, does the same for each Pedestrian Zone's ring vertices
 (vertex i is node _w_id[i]), rewrites the canonical GeoJSON in place, and emits
 the split node, edge and zone files plus the validator ZIP. Stdlib only.
@@ -22,12 +22,30 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import time
 import zipfile
 from pathlib import Path
 
 # Decimal places kept on every coordinate; the validator's limit since 0.5.0.
 PRECISION = 7
+
+# The date written on every member of the validator ZIP (the earliest a ZIP
+# can hold), so the same three files always give the same ZIP, byte for byte.
+ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+
+
+def write_zip(zip_path: Path, paths: list[Path]) -> None:
+    """Write the files into one ZIP whose bytes depend only on their names
+    and contents: a fixed date and mode on every member, in the order given."""
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in paths:
+            info = zipfile.ZipInfo(path.name, date_time=ZIP_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            # Streamed: the edge file is larger than memory should hold twice.
+            with path.open("rb") as src, zf.open(info, "w", force_zip64=True) as dst:
+                shutil.copyfileobj(src, dst, 1 << 20)
 
 
 def main():
@@ -137,11 +155,7 @@ def main():
     else:
         zones_path.unlink(missing_ok=True)
     zip_path = inp.parent / "nyc-osw-osw-split.zip"
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.write(nodes_path, arcname=nodes_path.name)
-        zf.write(edges_path, arcname=edges_path.name)
-        if zones:
-            zf.write(zones_path, arcname=zones_path.name)
+    write_zip(zip_path, [nodes_path, edges_path] + ([zones_path] if zones else []))
     print(f"[write] {inp.name}, {nodes_path.name}, {edges_path.name}, "
           f"{zones_path.name if zones else 'no zones'}, {zip_path.name}")
 

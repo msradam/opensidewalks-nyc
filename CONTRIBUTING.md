@@ -15,7 +15,7 @@ Before you report, it helps to know where a value comes from, because that decid
 
 ## Help in OpenStreetMap
 
-Most of the network is OpenStreetMap, so the best way to improve the dataset is to improve the map, following OpenStreetMap's own conventions. Do not tag anything for this project. Map what is on the ground, the way the OpenStreetMap wiki's [Sidewalks](https://wiki.openstreetmap.org/wiki/Sidewalks) and [crossing](https://wiki.openstreetmap.org/wiki/Tag:highway%3Dcrossing) pages describe it, and the next build will read it. A build reads one dated extract, pinned in `config/sources.yaml`, so an edit appears in the dataset when the project moves to a newer extract, which happens with a release, not on a schedule.
+Most of the network is OpenStreetMap, so the best way to improve the dataset is to improve the map, following OpenStreetMap's own conventions. Do not tag anything for this project. The project reads OpenStreetMap and has made no edits to it, and none of its data is proposed for import. Map what is on the ground, the way the OpenStreetMap wiki's [Sidewalks](https://wiki.openstreetmap.org/wiki/Sidewalks) and [crossing](https://wiki.openstreetmap.org/wiki/Tag:highway%3Dcrossing) pages describe it, and the next build will read it. A build reads one dated extract, pinned in `config/sources.yaml`, so an edit appears in the dataset when the project moves to a newer extract, which happens with a release, not on a schedule.
 
 What the pipeline reads:
 
@@ -30,11 +30,11 @@ The [OpenStreetMap US](https://osmus.org/) community has a Slack with New York C
 
 The notebook [`notebooks/how-it-works.ipynb`](notebooks/how-it-works.ipynb) follows a few blocks through every stage and runs in under a minute without a build. It reads the latest release's FlatGeobuf over the network, or a local copy through the `OSW_NYC_FGB` environment variable. A rendered copy is at [How it is built](https://msradam.github.io/opensidewalks-nyc/how-it-works.html).
 
-A full build re-downloads every source and takes about an hour, 35 GB of memory and 30 GB of disk:
+A full build re-downloads every source and takes about an hour, 36 GB of memory and 30 GB of disk:
 
 ```bash
 uv venv --python 3.11 && source .venv/bin/activate
-uv pip install -e .
+uv sync --locked
 python -m pipeline build
 python scripts/snap_endpoints.py --input output/nyc-osw.geojson
 ```

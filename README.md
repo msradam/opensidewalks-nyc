@@ -1,8 +1,10 @@
 # OpenSidewalks NYC<!-- omit from toc -->
 
-OpenSidewalks NYC is a data file of New York City's sidewalks, street crossings, plazas and curb ramps. It is for researchers who study street access and developers who build routing software. It is experimental: nothing in it has been checked on the ground. It is not a trip planner, and it does not say which routes are accessible.
+OpenSidewalks NYC is an experimental data file of New York City's sidewalks, street crossings, plazas and curb ramps, written in the [OpenSidewalks Schema](https://github.com/OpenSidewalks/OpenSidewalks-Schema) v0.3. Sidewalks, crossings, plazas and steps come from OpenStreetMap (Geofabrik extract of 2026-10-01), curb ramps from NYC DOT's vehicle survey (mostly 2018), incline from 2017 LiDAR and sidewalk widths from the city's 2022 planimetric polygons. Nothing in it has been checked on the ground. It is not a trip planner, and it does not say which routes are accessible.
 
-It is an independent project. It uses the [OpenSidewalks Schema](https://github.com/OpenSidewalks/OpenSidewalks-Schema) v0.3, a shared format for pedestrian networks developed by the Taskar Center for Accessible Technology at the University of Washington. To report a problem, open a [GitHub issue](https://github.com/msradam/opensidewalks-nyc/issues). You need a free GitHub account, and what you write there is public.
+It is one person's independent project, for researchers who study street access and developers who build routing software. Language models drafted most of the code and documents and did the imagery ratings ([How This Was Made](#how-this-was-made)). The project reads OpenStreetMap and has made no edits to it, and nothing here is proposed for import into OpenStreetMap. The data is under ODbL-1.0 and the code under Apache-2.0. Review is wanted most on how OpenStreetMap tags are read ([Limitations](#limitations)).
+
+The schema is a shared format for pedestrian networks developed by the Taskar Center for Accessible Technology at the University of Washington, which has no part in this project. To report a problem, open a [GitHub issue](https://github.com/msradam/opensidewalks-nyc/issues). You need a free GitHub account, and what you write there is public.
 
 [Demo](https://msradam.github.io/opensidewalks-nyc/) · [How it is built](https://msradam.github.io/opensidewalks-nyc/how-it-works.html) · [Download](https://github.com/msradam/opensidewalks-nyc/releases/latest) · [Evidence](evaluation/) · [Contributing](#contributing) · [Disclaimer](#disclaimer)
 
@@ -20,7 +22,7 @@ It is an independent project. It uses the [OpenSidewalks Schema](https://github.
 	- [Known Deviations from the Schema](#known-deviations-from-the-schema)
 - [Data Sources](#data-sources)
 - [Download](#download)
-- [Validation](#validation)
+- [Schema Conformance](#validation)
 - [Evaluation](#evaluation)
 	- [Comparison with Other Routers](#comparison-with-other-routers)
 - [Brownsville Demo](#brownsville-demo)
@@ -70,7 +72,7 @@ The dataset holds 3,995,589 features: 2,806,326 Edges, 1,187,062 Nodes and 2,201
 |---|---|---|
 | Pedestrian Zone | `highway=pedestrian`, a Polygon whose `_w_id` lists the Nodes of its outline | 2,201 |
 
-A Pedestrian Zone is a plaza or another surface people walk across in any direction. OpenStreetMap maps these as closed ways tagged `area=yes`. Up to v0.3.4 this dataset wrote their outlines as Edges (73,700 Pedestrian Road and 9,944 Footway Edges), so a route went round a plaza. All 2,201 such areas are now the schema's Polygon entity, and the 11,402 Pedestrian Road Edges that remain are linear pedestrian streets. The GraphML, the routing JSON and the routing layer turn each Zone back into Edges: its outline, and a straight line between every two of its entrances that stays inside it. Each such Edge carries `ext:zone`.
+A Pedestrian Zone is a plaza or another surface people walk across in any direction. OpenStreetMap maps these as closed ways tagged `area=yes`, and those are what this dataset reads. It does not read pedestrian areas that OpenStreetMap maps as multipolygon relations: the extract has 837 of them state-wide, Times Square, Herald Square and Foley Square among them, and they are in the file neither as Zones nor as Edges ([list](evaluation/v0.3.7/audit/pedestrian_multipolygons.json)). Up to v0.3.4 this dataset wrote their outlines as Edges (73,700 Pedestrian Road and 9,944 Footway Edges), so a route went round a plaza. All 2,201 such areas are now the schema's Polygon entity, and the 11,402 Pedestrian Road Edges that remain are linear pedestrian streets. The GraphML, the routing JSON and the routing layer turn each Zone back into Edges: its outline, and a straight line between every two of its entrances that stays inside it. Each such Edge carries `ext:zone`.
 
 ## Nodes
 
@@ -113,7 +115,7 @@ The schema puts curb ramps at Edge endpoints and expects a Footway between a Sid
 | OpenStreetMap, Geofabrik extract of 2026-10-01 | Footways, crossings, steps, streets, topology | ODbL-1.0 |
 | NYC DOT Pedestrian Ramp Locations (`ufzp-rrqu`), collected for DOT by Cyclomedia from vehicle-mounted imagery and LiDAR, March 2017 to January 2020, mostly 2018 | Curb ramps with slopes and warning surface | NYC Open Data terms of use |
 | NYC Planimetric Sidewalks (`52n9-sdep`), 2022 capture | Sidewalk widths | NYC Open Data terms of use |
-| NYC OTI 2017 LiDAR terrain model (`7sc8-jtbz`), read through the NY State GIS ImageServer | Node elevation and Edge incline | NYC Open Data terms of use |
+| NYC OTI 2017 LiDAR terrain model (`7sc8-jtbz` on NYC Open Data), read through the NY State GIS ImageServer | Node elevation and Edge incline | NYC Open Data terms of use for the dataset; the state service it is read from states no license |
 | 2017 NYC and 2014 USGS LiDAR point clouds (NOAA) | Deck heights on bridges and elevated ways | Public, no license attached |
 
 [METHODOLOGY.md](METHODOLOGY.md) describes how each source is read and joined. [NOTICE](NOTICE) lists every source the data and the demo use.
@@ -125,7 +127,7 @@ The schema puts curb ramps at Edge endpoints and expects a Footway between a Sid
 Each [release](https://github.com/msradam/opensidewalks-nyc/releases/latest) holds GeoJSON, FlatGeobuf, GraphML, a routing JSON and per-borough files, with `SHA256SUMS`. The FlatGeobuf holds Nodes, Edges and Zones in one layer.
 
 ```bash
-curl -LO https://github.com/msradam/opensidewalks-nyc/releases/latest/download/nyc-osw.geojson.gz   # 157 MB
+curl -LO https://github.com/msradam/opensidewalks-nyc/releases/latest/download/nyc-osw.geojson.gz   # 158 MB
 curl -LO https://github.com/msradam/opensidewalks-nyc/releases/latest/download/nyc-osw.fgb          # 1.2 GB, spatially indexed
 ```
 
@@ -135,21 +137,23 @@ features = gpd.read_file("nyc-osw.fgb", bbox=(-73.99, 40.74, -73.97, 40.76))
 edges = features[features.geom_type == "LineString"]
 ```
 
-# Validation
+# Schema Conformance
 
 <a id="validation"></a>
 
-v0.3.7 passes [`python-osw-validation`](https://pypi.org/project/python-osw-validation/) 0.5.0 with zero errors ([`evaluation/v0.3.7/validator.json`](evaluation/v0.3.7/validator.json), which names the checksum of the ZIP it read). The validator checks form, not the schema's topology rules or whether the data matches the street. [`validators/post_build_checks.py`](validators/post_build_checks.py) does the other checks (elevation, deck heights, connectivity, ramps, widths, zones, and from v0.3.7 where each ramp sits, OSM's kerbs, elevators, streets' sidewalk tags and shared paths), with results in [`evaluation/v0.3.7/checks.json`](evaluation/v0.3.7/checks.json) and [`validators/QUALITY_REPORT.md`](validators/QUALITY_REPORT.md).
+v0.3.7 passes [`python-osw-validation`](https://pypi.org/project/python-osw-validation/) 0.5.0 with zero errors ([`evaluation/v0.3.7/validator.json`](evaluation/v0.3.7/validator.json), which names the checksum of the ZIP it read). Version 0.6.0, published on 2026-12-22, was run on the same ZIP on 2026-12-30 and also returns no errors ([`validator_0.6.0.json`](evaluation/v0.3.7/validator_0.6.0.json)); 0.5.1 and 0.5.2 were not run. The dataset targets schema 0.3. Schema 0.4 was published on 2026-12-21 and is not yet targeted. The validator checks form, not the schema's topology rules or whether the data matches the street. [`validators/post_build_checks.py`](validators/post_build_checks.py) does the other checks (elevation, deck heights, connectivity, ramps, widths, zones, and from v0.3.7 where each ramp sits, OSM's kerbs, elevators, streets' sidewalk tags and shared paths), with results in [`evaluation/v0.3.7/checks.json`](evaluation/v0.3.7/checks.json) and [`validators/QUALITY_REPORT.md`](validators/QUALITY_REPORT.md).
 
 # Evaluation
 
 <a id="evaluation"></a>
 
-The protocols, ratings and result files behind every number here are in [`evaluation/`](evaluation/). The result files for v0.3.7 itself (the validator run, the post-build checks, the feature-by-feature comparison with v0.3.6, the tag counts in the extract and the reachability run) are in [`evaluation/v0.3.7/`](evaluation/v0.3.7/); each earlier release has its own folder. The imagery ratings and the router comparison were run on v0.3.3 and were not repeated. On the same 2,000 node pairs per borough that were drawn on v0.3.4, the wheelchair profile routes 1,760 pairs in Brooklyn, 1,311 in Queens, 1,097 in Manhattan, 933 in the Bronx and 885 on Staten Island (88.0%, 65.6%, 54.9%, 46.7% and 44.3%), against 1,694, 1,258, 1,056, 872 and 861 on v0.3.6. On a sixth sample of 2,000 pairs with ends anywhere in the city it routes 848, against 803. It gained 292 pairs in all and lost 2, both at a crossing whose surveyed ramp moved onto the end of the crossing it serves and out of this one's 5 m reach. The gains come from OpenStreetMap's lowered and flush kerbs, which now count at a crossing end as a surveyed ramp does, from streets tagged as having a sidewalk, which the profile now walks, and from elevators and the cycleways and tracks kept under the United States default ([`reach_same_pairs_v0.3.7.json`](evaluation/v0.3.7/reach_same_pairs_v0.3.7.json)).
+The protocols, ratings and result files behind every number here are in [`evaluation/`](evaluation/). The result files for v0.3.7 itself (the validator run, the post-build checks, the feature-by-feature comparison with v0.3.6, the tag counts in the extract and the reachability run) are in [`evaluation/v0.3.7/`](evaluation/v0.3.7/); each earlier release has its own folder. The router comparison and the 48 disagreement sheets were run on v0.3.3, and the 200 crossing sheets on the v0.3.2 internal build; none was repeated on v0.3.7. On the same 2,000 node pairs per borough that were drawn on v0.3.4, the wheelchair profile routes 1,760 pairs in Brooklyn, 1,311 in Queens, 1,097 in Manhattan, 933 in the Bronx and 885 on Staten Island (88.0%, 65.6%, 54.9%, 46.7% and 44.3%), against 1,694, 1,258, 1,056, 872 and 861 on v0.3.6. On a sixth sample of 2,000 pairs with ends anywhere in the city it routes 848, against 803. It gained 292 pairs in all and lost 2, both at a crossing whose surveyed ramp moved onto the end of the crossing it serves and out of this one's 5 m reach. The gains come from OpenStreetMap's lowered and flush kerbs, which now count at a crossing end as a surveyed ramp does, from streets tagged as having a sidewalk, which the profile now walks, and from elevators and the cycleways and tracks kept under the United States default ([`reach_same_pairs_v0.3.7.json`](evaluation/v0.3.7/reach_same_pairs_v0.3.7.json)).
 
 ## Comparison with Other Routers
 
 <a id="comparison-with-other-routers"></a>
+
+This section was measured on v0.3.3 and has not been rerun. v0.3.7 also counts OpenStreetMap's lowered and flush kerbs at a crossing end and walks streets tagged as having a sidewalk, so its shares differ; [Evaluation](#evaluation) gives v0.3.7's own figures on node-snapped pairs.
 
 The same random trips, 2,000 per borough, were routed locally on one OpenStreetMap extract by this dataset's wheelchair profile and by OpenRouteService (ORS) 10.0.1 ([protocol](evaluation/compare/PROTOCOL.md), [tables](evaluation/compare/results/tables.md)). ORS used its wheelchair profile with the recommended weighting, incline limit 10, kerb limit 0.06 m, elevation off and `kerbs_on_crossings` true.
 
@@ -161,21 +165,21 @@ The same random trips, 2,000 per borough, were routed locally on one OpenStreetM
 | This dataset's walking profile, judged the same way | 91% | 94% | 98% | 98% | 97% |
 | ORS run on this dataset's sidewalks, crossings, ramps and incline, with street centerlines left out, agrees with this dataset on whether a route exists | 93% | 93% | 91% | 89% | 90% |
 
-The third and fourth rows apply this project's rules (a surveyed ramp within 5 m of each crossing end, no slope over 8.3% up or 10% down, no steps, no more than 10 m of roadway) using data ORS did not have: the ramp survey and the LiDAR incline. They count routes on measured pairs (pairs where both routers start and end at the same places); the other rows count all pairs. Any route planned without that data scores about the same, as the fourth row shows for this dataset's own walking profile, and this dataset's wheelchair profile scores 0% by construction. The rows measure missing data, not a worse engine, and the last row shows that given the same data ORS mostly agrees. "Roadway" includes street centerlines that OSM tags as having a sidewalk. Agreement in the last row includes pairs neither router finds. In Brooklyn the two disagree on 141 of 2,000 pairs: 52 found only by this dataset and 89 only by ORS.
+The third and fourth rows apply this project's rules as they stood in v0.3.3 (a surveyed ramp within 5 m of each crossing end, no slope over 8.3% up or 10% down, no steps, no more than 10 m of roadway) using data ORS did not have: the ramp survey and the LiDAR incline. They count routes on measured pairs (pairs where both routers start and end at the same places); the other rows count all pairs. Any route planned without that data scores about the same, as the fourth row shows for this dataset's own walking profile, and this dataset's wheelchair profile scores 0% by construction. The rows measure missing data, not a worse engine, and the last row shows that given the same data ORS mostly agrees. "Roadway" includes street centerlines that OSM tags as having a sidewalk. Agreement in the last row includes pairs neither router finds. In Brooklyn the two disagree on 141 of 2,000 pairs: 52 found only by this dataset and 89 only by ORS.
 
 This graph has no ferry edges. 349 of the 2,000 Manhattan pairs have one end on Governors Island, Liberty Island or Ellis Island and the other end off that island, and no walking route reaches those islands, so this graph cannot route them. ORS used a ferry on 19% of its Manhattan routes and Valhalla on 35%. With those pairs set apart, this dataset's wheelchair profile finds a route for 78% of Manhattan pairs and ORS for 97% ([tables](evaluation/compare/results/tables.md), "Ferries and pairs across water").
 
-A small part of the gap is in how ORS reads OpenStreetMap. On a test fixture, ORS 10.0.1 let a crossing tagged `kerb=raised` pass every kerb limit. This has not been reported to the ORS project. OpenStreetMap tags 4% of the crossing ends that have no surveyed ramp that way. 51% of ORS's Brooklyn routes pass over a node tagged `kerb=raised`, and so do 27% of this dataset's own Brooklyn wheelchair routes and 48% of its walking routes, which follow the ramp survey and do not read OpenStreetMap kerb tags either. ORS also reads a bare `kerb:height` of 0.15 or more as centimeters ([ORS #2293](https://github.com/GIScience/openrouteservice/issues/2293)).
+A small part of the gap is in how ORS reads OpenStreetMap. On a test fixture, ORS 10.0.1 let a crossing tagged `kerb=raised` pass every kerb limit. This has not been reported to the ORS project. OpenStreetMap tags 4% of the crossing ends that have no surveyed ramp that way. 51% of ORS's Brooklyn routes pass over a node tagged `kerb=raised`, and so do 27% of this dataset's own Brooklyn wheelchair routes and 48% of its walking routes, which in v0.3.3 followed the ramp survey and did not read OpenStreetMap kerb tags either (v0.3.7 reads them). ORS also reads a bare `kerb:height` of 0.15 or more as centimeters ([ORS #2293](https://github.com/GIScience/openrouteservice/issues/2293)).
 
 Valhalla 3.9.0 was run as a baseline that avoids stairs, and Unweaver as a check on this dataset's own search. Their rows are in the tables.
 
-Trip ends were snapped to the nearest usable edge. Snapping to graph nodes gives lower shares (84.8% in Brooklyn; see [evaluation/README.md](evaluation/README.md)). The comparison does not show that this dataset routes a wheelchair user better.
+Trip ends were snapped to the nearest usable edge. Snapping to graph nodes gives lower shares (84.8% in Brooklyn on v0.3.3; see [evaluation/README.md](evaluation/README.md)). The comparison does not show that this dataset routes a wheelchair user better.
 
 # Brownsville Demo
 
 <a id="brownsville-demo"></a>
 
-The [demo](https://msradam.github.io/opensidewalks-nyc/) shows Brooklyn Community District 16: sidewalks by incline, crossings, every surveyed curb ramp by NYC DOT's assessment, and ten trips routed by this dataset and by OpenRouteService, each also written out as text. Its map and routes come from v0.3.3. The page passes axe-core and pa11y with zero violations and has not been tested by a screen-reader user.
+The [demo](https://msradam.github.io/opensidewalks-nyc/) shows Brooklyn Community District 16: sidewalks by incline, crossings, every surveyed curb ramp by NYC DOT's assessment, and ten trips routed by this dataset and by OpenRouteService, each also written out as text. Its map and routes come from v0.3.3. The page published with v0.3.7 passed axe-core and pa11y with zero violations. It has been edited since and those checks were not rerun, and no screen-reader user has tested it.
 
 ![The demo's opening view](docs/img/demo-overview.png)
 
@@ -188,14 +192,16 @@ In the second image, red triangles are ramps that DOT's 2020 assessment labeled 
 <a id="limitations"></a>
 
 - The ramp survey shows that a ramp was there when it was captured, not that it is usable today, and DOT says the data does not establish ADA compliance.
-- Much of the Bronx, Queens and Staten Island has streets with no sidewalk mapped in OSM in any form: of the 108,703 street ways in the extract, 104,555 carry no `sidewalk=*` tag (26,938 of those use the per-side keys, almost all saying `separate` or `no`), and about 1,700 say a sidewalk exists only as a tag (v0.3.6's notes blamed the tags; a count of the extract shows otherwise). The tag is now carried and the wheelchair profile walks a street tagged as having a sidewalk, with no kerb check at its intersections, but that reaches few streets. The network is in many pieces, and Staten Island has no pedestrian link to the other boroughs. The graph has no ferry edges, so Governors Island, Liberty Island and Ellis Island are cut off.
-- A Crossing counts as ramped when a surveyed ramp lies within 5 m of each end. Language-model raters checked that rule over imagery of 200 crossings ([evidence](evaluation/crossing_rule/)).
-- A surveyed ramp now sits on the end of the crossing it serves where one is within 5 m (89.9% of attached ramps; 30% sat on a sidewalk vertex beside the crossing up to v0.3.6). 16,159 attached ramps are still on no Crossing, because no crossing end is within 5 m of them, and the routing layer keeps its 5 m rule for them.
-- A cycleway or track with no `foot` tag is now kept, as OpenStreetMap's default for the United States says, except a one-way cycleway, which in New York is a bike lane beside the roadway: 218 such ways stay out, a few of them with greenway names, and nobody has checked a sample of them.
+- Much of the Bronx, Queens and Staten Island has streets with no sidewalk mapped in OSM in any form: of the 108,703 street ways in the extract, 104,555 carry no `sidewalk=*` tag (26,938 of those use the per-side keys, almost all saying `separate` or `no`), and about 1,700 say a sidewalk exists only as a tag. The tag is now carried and the wheelchair profile walks a street tagged as having a sidewalk, with no kerb check at its intersections, but that reaches few streets. Such a route runs along the roadway's centerline: 23,136 street Edges are walked this way, 1,748 of them on primary roads and 3,286 on secondary roads. A sidewalk on one side is walked like one on both, and both directions of a street carry the same `left` or `right`, so the file does not say which side the sidewalk is on (5,658 Edges). The network is in many pieces, and Staten Island has no pedestrian link to the other boroughs. The graph has no ferry edges, so Governors Island, Liberty Island and Ellis Island are cut off.
+- A Crossing counts as ramped when a lowered or flush kerb node, from the DOT survey or from OpenStreetMap, lies within 5 m of each end. Language-model raters checked the earlier rule, which counted surveyed ramps only, over imagery of 200 crossings sampled from the v0.3.2 internal build ([evidence](evaluation/crossing_rule/)). The OpenStreetMap kerbs have not been checked: 3,435 Crossings pass only through one. A Crossing end that is itself an OpenStreetMap `kerb=raised` node still passes when a passable kerb lies within 5 m (294 ends). The test applies to Crossing Edges only: where a Footway or Sidewalk meets a street node with no Crossing Edge, nothing is checked (1,122 such nodes on streets other than service roads; [recount](evaluation/v0.3.7/audit/)).
+- A surveyed ramp now sits on the end of the crossing it serves where one is within 5 m (89.9% of attached ramps; 30% sat on a sidewalk vertex beside the crossing up to v0.3.6). 16,159 attached ramps are still on no Crossing: for 5,077 no crossing end is within 5 m, and for 11,082 a nearer ramp took the end, since each end takes one ramp and only a ramp's nearest end is tried. The routing layer keeps its 5 m rule for them.
+- A cycleway or track with no `foot` tag is now kept, as OpenStreetMap's default for the United States says, except a one-way cycleway, which in New York is a bike lane beside the roadway: 218 such ways stay out, a few of them with greenway names, and nobody has checked a sample of them. A two-way cycleway with no `foot` tag is taken to be a shared path, which is unchecked too: the 3,622 Edges kept this way include ways named as bike lanes and bike paths ([names](evaluation/v0.3.7/audit/cycleway_names.json)).
 - Incline is estimated from airborne LiDAR and can understate the steepest part of an Edge. An Edge marked `ext:incline_unknown=yes` has end heights that disagree by more than any walkway climbs; the wheelchair profile refuses it, and the Node heights beside it may themselves be wrong. An Edge with no `incline` and no mark, such as one in a tunnel, was not measured and still passes the wheelchair profile. Width is a polygon's mean width, not the clear width.
-- The wheelchair profile does not read OSM's `surface`, `smoothness` or `wheelchair=no` tags, or a ramp's slope or DOT status.
+- The wheelchair profile does not read `surface`, `width` or `foot`, or a ramp's slope or DOT status, and the file does not carry OSM's `smoothness` or `wheelchair` tags at all. Ways tagged `foot=private` are kept (984 pedestrian Edges), as are `access=customers` and `access=destination`.
+- An elevator is a level path to the wheelchair profile. The file carries none of the elevator's `wheelchair` or `access` tags and does not know whether it is in service.
+- Where a surveyed ramp sits on an OpenStreetMap kerb node, the survey's `tactile_paving` is the Node's value and OpenStreetMap's stays in `ext:osm_tactile_paving`. On 25,679 Nodes the survey, mostly from 2018, says `no` and OpenStreetMap says `yes`; on 351 it is the other way round. The file carries no capture date per ramp: `ext:source_timestamp` is the time the pipeline fetched the source, not the time the data describes.
 
-The full list, with numbers, is in [evaluation/README.md](evaluation/README.md).
+This list describes the published v0.3.7 files. Code changes made since then (sidewalk sides by direction, `foot=private`, elevator tags, raised kerbs at crossing ends, a capture date per ramp) are under "Unreleased" in [CHANGELOG.md](CHANGELOG.md) and reach the data at the next build. The full list, with numbers, is in [evaluation/README.md](evaluation/README.md).
 
 # Related Work
 
@@ -214,9 +220,8 @@ This dataset has not been compared with any of them.
 <a id="building-the-dataset"></a>
 
 ```bash
-uv venv --python 3.11 && source .venv/bin/activate
-uv pip install -e .
-python -m pipeline build          # about 52 minutes; peak memory 35 GB, which ran with swap on a 32 GB machine
+uv sync --locked && source .venv/bin/activate   # the versions in uv.lock; `uv pip install -e .` takes the newest
+python -m pipeline build          # about 52 minutes in one run for v0.3.6; peak memory 36 GB, which ran with swap on a 32 GB machine
 python scripts/snap_endpoints.py --input output/nyc-osw.geojson
 ```
 
@@ -232,7 +237,7 @@ To report a data error, open a [data error issue](https://github.com/msradam/ope
 
 <a id="how-this-was-made"></a>
 
-The author designed and directed the project and reviewed and accepted the code, documents and results. Language models (Anthropic Claude models, run through Claude Code; exact versions were not recorded) drafted most of the code and documentation, did the imagery ratings, and diagnosed the routes and bridges. Every kappa quoted here is agreement between model instances. No person rated imagery. Scripts checked the build: `python-osw-validation` checked form, `validators/post_build_checks.py` checked elevation, connectivity, ramps and widths, and the test suite checked the pipeline functions. axe-core and pa11y checked the demo page.
+The author designed and directed the project and reviewed and accepted the code, documents and results. Language models (Anthropic Claude models, run through Claude Code; exact versions were not recorded) drafted most of the code and documentation, did the imagery ratings, and diagnosed the routes and bridges. Every kappa quoted in the evaluation documents is agreement between model instances. No person rated imagery. Scripts checked the build: `python-osw-validation` checked form, `validators/post_build_checks.py` checked elevation, connectivity, ramps and widths, and the test suite checked the pipeline functions. axe-core and pa11y checked the demo page.
 
 # Disclaimer
 

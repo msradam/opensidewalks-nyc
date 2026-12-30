@@ -96,8 +96,10 @@ Used in the graph:
   - NYC 2017 Topobathymetric LiDAR bare-earth DTM (NYC OTI)
     Served by the NY State GIS Program Office ArcGIS ImageServer
     (https://elevation.its.ny.gov/, NYC_TopoBathymetric_2017_1_meter).
-    Public data, no licence attached. Fetched as 2 m tiles to estimate
-    node elevations and edge inclines.
+    The state service states no licence. The same model is listed on NYC
+    Open Data (7sc8-jtbz) under that portal's terms of use. Fetched as
+    tiles of about 2 m per pixel to estimate node elevations and edge
+    inclines.
 
   - LiDAR point clouds: the 2017 NYC topobathymetric survey (NYC OTI) and
     the 2014 USGS survey of New York City, served as Entwine Point Tiles on
@@ -119,7 +121,11 @@ Used in the Brownsville demo and the imagery checks only:
     The layer's own metadata gives its last edit as 28 December 2020,
     and its copyrightText is empty. Used for each ramp's DOT status. DOT
     publishes it with no stated terms. It is not an NYC Open Data data
-    set, and this project does not relicense it.
+    set, and this project does not relicense it. The page that embeds
+    the layer carries a City of New York copyright notice. Whether the
+    layer may be redistributed is a question this project has not
+    answered and has not put to DOT. The per-ramp status is in the
+    demo's data only and in no ODbL file.
   - NYC DOT Pedestrian Ramp Program Progress (e7gc-ub6z), read 2 October
     2026. NYC Open Data terms of use.
   - NYC DCP Community Districts (5crt-au7u). NYC Open Data terms of use.
@@ -159,7 +165,10 @@ Schema, validator and routing:
     manual wheelchair profile. Modification notice (Apache-2.0 section
     4(b)): unweaver-project/cost-wheelchair.py is a modified file. Changes
     by OpenSidewalks NYC (Adam Munawar Rahman, 2026): the function refuses
-    steps and street centrelines. The uphill and downhill limits are the
+    steps and street centrelines (unless OSM says the street has a
+    sidewalk along it), reads an edge marked incline_unknown as
+    steeper than any limit, and refuses an edge at an elevator OSM tags
+    wheelchair=no or closed to the public. The uphill and downhill limits are the
     example's. The file carries the same notice at its head.
 
 ----------------------------------------------------------------------

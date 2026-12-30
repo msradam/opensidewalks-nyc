@@ -10,7 +10,8 @@ usage: python validators/post_build_checks.py OSW_GEOJSON OUT_JSON [DATA_DIR]
 DATA_DIR (default data) is the build's own data directory: the borough
 polygons, the ramp survey as downloaded and the cleaned sidewalk polygons are
 read from it. Writes OUT_JSON, a pickle of the node and edge tables beside it,
-and the width transect sample as CSV.
+and the width transect sample as CSV. Exits 1 when a result is outside the
+thresholds in validators/gate.py, after writing everything.
 """
 import itertools
 import json
@@ -22,6 +23,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from gate import failures
 from pyproj import Transformer
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -412,3 +414,7 @@ res["gap_fill"] = {"edges_in_graph": len(gf), "segments": len(gf) // 2, "with_re
 out_path.with_suffix(".tables.pkl").write_bytes(pickle.dumps((N, E)))
 out_path.write_text(json.dumps(res, indent=1, default=str))
 print(json.dumps({k: v for k, v in res.items() if k not in ("borough_crossing_pedestrian_edges",)}, indent=1, default=str)[:6000])
+failed = failures(res)
+for line in failed:
+    print("FAIL", line)
+sys.exit(1 if failed else 0)

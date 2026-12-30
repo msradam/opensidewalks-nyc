@@ -47,7 +47,7 @@ WAY_TAGS = ("highway", "footway", "surface", "name", "crossing:markings")
 
 def kerb_tags(feats, no_ramp="raised"):
     """{OSW node id: OSM tags} for the ends of every crossing."""
-    curb_ids, node_xy = set(), {}
+    curb_ids, raised_ids, node_xy = set(), set(), {}
     for f in feats:
         if (f.get("geometry") or {}).get("type") != "Point":
             continue
@@ -55,7 +55,9 @@ def kerb_tags(feats, no_ramp="raised"):
         node_xy[p["_id"]] = f["geometry"]["coordinates"][:2]
         if p.get("kerb") in PASSABLE_KERBS:
             curb_ids.add(p["_id"])
-    _, ends = crossing_ends(feats, curb_ids, node_xy, RAMP_REACH_M)
+        elif p.get("kerb") == "raised":     # an end on one has no ramp, as in the routing layer
+            raised_ids.add(p["_id"])
+    _, ends = crossing_ends(feats, curb_ids, node_xy, RAMP_REACH_M, raised_ids)
     tags = {}
     for state in ends.values():
         for node, ramp in state.items():
@@ -68,7 +70,11 @@ def kerb_tags(feats, no_ramp="raised"):
 
 def way_tags(p):
     tags = {k: str(p[k]) for k in WAY_TAGS if p.get(k) is not None}
-    if p.get("ext:sidewalk") is not None:      # a street's sidewalk tag, as OSM had it
+    # A street's sidewalk tag. Left and right are those of this edge's own
+    # direction (Stage 3 swaps them on the edge that runs against the OSM
+    # way), and the way is written in the direction of the edge it is made
+    # from, so the side is right for the way as written.
+    if p.get("ext:sidewalk") is not None:
         tags["sidewalk"] = str(p["ext:sidewalk"])
     if p.get("width") is not None:
         tags["width"] = f"{float(p['width']):g}"

@@ -31,8 +31,10 @@ cp output/nyc-osw-osw-split.zip "$OUT/"
 cp output/nyc-gapfill-sidewalks.geojson "$OUT/"   # not part of the graph; its root says what it is
 
 # The release ships the large files gzipped; the checksums are of what ships.
+# -n leaves the file's name and time out of the .gz, so the same input gives
+# the same checksum (the v0.3.7 assets were made without it).
 cd "$OUT"
-gzip -k -9 nyc-osw.geojson nyc-osw-??.geojson nyc-osw.graphml nyc-osw-undirected.graphml nyc-routing.json
+gzip -n -k -9 nyc-osw.geojson nyc-osw-??.geojson nyc-osw.graphml nyc-osw-undirected.graphml nyc-routing.json
 
 # The rating sheets. Copy the ZIP in before taking the checksums, so
 # SHA256SUMS lists it (it was missing from the sums of v0.3.4).

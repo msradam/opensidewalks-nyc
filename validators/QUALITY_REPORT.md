@@ -1,6 +1,6 @@
 # Quality Report: OpenSidewalks NYC v0.3.7-nyc.1
 
-> Audit date: 2026-10-06. Artifact audited: `nyc-osw.geojson` of the v0.3.7-nyc.1 build, made by `python -m pipeline build` from an empty cache at commit `070f35a` for stages 1 to 3 and, after a merge step failed and was corrected, stages 4 to 6 at commit `c442658` on the same staged data ([`evaluation/v0.3.7/build.json`](../evaluation/v0.3.7/build.json) records the failure), plus the post-build endpoint snap (`scripts/snap_endpoints.py`). OpenStreetMap data as of 2026-10-01T20:22:06Z (Geofabrik extract `new-york-261001.osm.pbf`). Schema target: **OSW v0.3**. Validator: **`python-osw-validation` 0.5.0**.
+> Audit date: 2026-10-06. Artifact audited: `nyc-osw.geojson` of the v0.3.7-nyc.1 build, made by `python -m pipeline build` from an empty `data/` at commit `070f35a` for stages 1 to 3 (the OSMnx `cache/` and the downloaded extract were kept). Stage 4 then failed in the node merge, and stages 4 to 6 were rerun three times on the same staged data, at commits `f92a7b3`, `0739542` and last `c442658`, the commit the file names ([`evaluation/v0.3.7/build.json`](../evaluation/v0.3.7/build.json) records the failure), plus the post-build endpoint snap (`scripts/snap_endpoints.py`). OpenStreetMap data as of 2026-10-01T20:22:06Z (Geofabrik extract `new-york-261001.osm.pbf`). Schema target: **OSW v0.3**. Validator: **`python-osw-validation` 0.5.0** at release; 0.6.0 was run on the published ZIP on 2026-12-30 and also returns no errors.
 >
 > The counts and checks of the artifact were measured on v0.3.7 by `validators/post_build_checks.py` ([`evaluation/v0.3.7/checks.json`](../evaluation/v0.3.7/checks.json)). The same checks run on v0.3.6 are in [`checks_v0.3.6.json`](../evaluation/v0.3.7/checks_v0.3.6.json), for the before figures; v0.3.6's own evidence is in [`evaluation/v0.3.6/`](../evaluation/v0.3.6/). The routing, landmark, deck-height and imagery sections were measured on v0.3.3 and say so; their result files are named there and are kept under [`evaluation/`](../evaluation/).
 
@@ -26,12 +26,12 @@ Four data changes, each measured on the whole graph before and after. [`compare_
 | Where a surveyed ramp sits. The nearest vertex within 5 m won, as often a sidewalk vertex beside the crossing as its end | 181,499 ramps attached; 120,625 (66.5%) on a crossing end; 55,347 on no crossing | 184,939 attached (85.0%); 166,310 (89.9%) on a crossing end; 16,159 on no crossing. 48,630 ramps changed node; every survey field on every ramp is unchanged |
 | OSM's own kerb nodes | Not carried | 22,238 curb nodes from OSM alone (14,392 lowered, 4,903 generic, 1,610 flush, 1,220 raised, 113 rolled), 13,078 of them with `tactile_paving`, 15,272 on a crossing end. 85,931 surveyed ramps sit on an OSM kerb node and carry OSM's values beside the survey's; 4,383 of them disagree about the kerb, almost all OSM `flush` against the survey's `lowered` |
 | Elevators | Not carried; 14 elevator nodes sat on an edge marked unknown | 137 nodes with `ext:osm_highway=elevator`; the 524 edges at them carry no incline and no mark |
-| Cycleways and tracks with no `foot` tag | Dropped (627 cycleway and 247 track ways) | Kept unless the cycleway is one-way: 8,792 edges added (3,622 cycleway, 5,170 track; 72.4 km one way), among them the RFK Bridge's island path, which now joins the Bronx span on pedestrian edges. 218 one-way cycleway ways stay out |
+| Cycleways and tracks with no `foot` tag | Dropped (627 cycleway and 246 track ways) | Kept unless the cycleway is one-way: 8,792 edges added (3,622 cycleway, 5,170 track; 72.4 km one way), among them the RFK Bridge's island path, which now joins the Bronx span on pedestrian edges. 218 one-way cycleway ways stay out |
 | Edges marked `ext:incline_unknown` | 2,068 | 2,042 (the edges at elevators lost their mark) |
 | Edges with `incline` | 2,792,346 of 2,797,538 | 2,800,654 of 2,806,326 |
 | Pedestrian components | 4,975; largest 611,968 nodes (71.7%) | 4,945; largest 615,127 nodes (71.7%) |
 
-Geometry is the same on 2,797,528 of the 2,797,534 edges the two versions share (the other six, four road edges and two footways, follow three endpoints the near-miss merge now joins differently, each moved 1.4 to 2.0 m, in Brooklyn, Queens and Lower Manhattan). Incline is the same on 2,795,142 shared edges; it differs on the 492 edges at elevators, on 1,746 edges within three hops of a new edge (the heights are smoothed over short edges, so a new neighbour moves them), and on 10 edges by at most 0.0047 that no change explains. 2,199 of the 2,201 zones are unchanged, and two have one outline vertex moved about 1 m onto a different node at one of those merged endpoints; all widths, surfaces, names and crossing markings are unchanged, and all 217,679 ramps carry the same survey fields.
+Geometry is the same on 2,797,528 of the 2,797,534 edges the two versions share (the other six, four road edges and two footways, follow three endpoints the near-miss merge now joins differently, each moved 1.4 to 2.0 m, in Brooklyn, Queens and Lower Manhattan). Incline is the same on 2,795,142 shared edges; it differs on the 492 edges at elevators, on 1,884 edges within three hops of a new edge (the heights are smoothed over short edges, so a new neighbour moves them), on the 6 edges at the merged endpoints, and on 10 edges by at most 0.0047 that no change explains. 2,199 of the 2,201 zones are unchanged, and two have one outline vertex moved about 1 m onto a different node at one of those merged endpoints; all widths, surfaces, names and crossing markings are unchanged, and all 217,679 ramps carry the same survey fields.
 
 | Fix | v0.3.5 (internal build) | v0.3.6 |
 |---|---|---|
@@ -54,21 +54,22 @@ An edge with no incline and no mark (a tunnel edge, a structure edge with no dec
 
 | Check | Result |
 |---|---|
-| Input | `nyc-osw-osw-split.zip` (`nyc.nodes.geojson`, `nyc.edges.geojson` and `nyc.zones.geojson`), SHA-256 `139fd5b05c985727e028a9a9b06a70c1cd903b4d88e516a7aa3a21b4106db584` |
-| `python-osw-validation` 0.5.0 | `is_valid: True, errors: 0` ([`evaluation/v0.3.6/validator.json`](../evaluation/v0.3.6/validator.json)) |
+| Input | `nyc-osw-osw-split.zip` (`nyc.nodes.geojson`, `nyc.edges.geojson` and `nyc.zones.geojson`), SHA-256 `984b4cf91eb5836d58b63b3b615a1b87812e23ba26d2189bdb86f7f1ab41cefb` |
+| `python-osw-validation` 0.5.0 | `is_valid: True, errors: 0` ([`evaluation/v0.3.7/validator.json`](../evaluation/v0.3.7/validator.json)) |
+| `python-osw-validation` 0.6.0, run 2026-12-30 on the published ZIP | `is_valid: True, errors: 0` ([`evaluation/v0.3.7/validator_0.6.0.json`](../evaluation/v0.3.7/validator_0.6.0.json)). Versions 0.5.1 and 0.5.2 were not run |
 | Coordinates over 7 decimal places | 0 |
 | Edge ends that differ from their node's coordinate | 0 |
 | Edges with unresolved `_u_id`/`_v_id`, self-loops, zero-length edges, duplicate IDs | 0 of each |
 | Zones with a `_w_id` that names no node, or a ring vertex off its node | 0 of each |
 | `$schema` | `https://sidewalks.washington.edu/opensidewalks/0.3/schema.json` |
-| Root metadata | `dataSource` (with licence, attribution and OSM extract), `dataTimestamp` (the OSM data time, 2026-10-01T20:22:06Z), `pipelineVersion` (name, `0.3.6+nyc.1`, URL, git SHA `3383c6a`, `builtAt`), `region` |
+| Root metadata | `dataSource` (with licence, attribution and OSM extract), `dataTimestamp` (the OSM data time, 2026-10-01T20:22:06Z), `pipelineVersion` (name, `0.3.7+nyc.1`, URL, git SHA `c442658`, `builtAt`), `region` |
 
 ## Feature composition
 
 | OSW type | Count |
 |---|---|
-| Sidewalk edges | 933,110 |
-| Crossing edges | 437,510 |
+| Sidewalk edges | 933,174 |
+| Crossing edges | 437,940 |
 | Footway edges | 457,924 (45,600 from OSM paths and 35,548 from cycleways and tracks, each marked in `ext:osm_highway`; 8,792 of those carry no `foot` tag and are kept under OSM's United States default) |
 | Pedestrian Road edges | 11,402 (linear pedestrian streets) |
 | Steps edges | 15,470 |
@@ -118,13 +119,13 @@ Nothing has been posted to OSM, and no OSM edit would be made from these finding
 
 ## Curb ramps
 
-All 217,679 ramps of the NYC DOT survey are in the file, one node each. 184,939 (85.0%) are an endpoint of a pedestrian edge or a zone vertex (107 of them on a zone outline only); 168,780 are on a crossing and 166,310 (89.9% of the attached) on a crossing's end, where the schema puts a curb. From v0.3.7 a ramp goes to a crossing end within 5 m when there is one; in v0.3.6 the nearest vertex won and 55,347 of 181,499 attached ramps (30%) sat on a sidewalk vertex beside their crossing. 16,159 attached ramps are still on no crossing, because no crossing end lies within 5 m, and the routing layer's 5 m rule stays for them. Every one carries `ext:source=nyc_dot_ramps`, and `ext:dws_condition` agrees with the survey on all 217,679. `tactile_paving` agrees with the survey's `DWS_CONDITIONS` on all 217,679. No node carries a sentinel slope.
+All 217,679 ramps of the NYC DOT survey are in the file, one node each. 184,939 (85.0%) are an endpoint of a pedestrian edge or a zone vertex (107 of them on a zone outline only); 168,780 are on a crossing and 166,310 (89.9% of the attached) on a crossing's end, where the schema puts a curb. From v0.3.7 a ramp goes to a crossing end within 5 m when there is one; in v0.3.6 the nearest vertex won and 55,347 of 181,499 attached ramps (30%) sat on a sidewalk vertex beside their crossing. 16,159 attached ramps are still on no crossing. For 5,077 of them no crossing end lies within 5 m of the surveyed position. For the other 11,082 an end does, but a nearer ramp took it: each end takes one ramp, and only a ramp's nearest end is tried ([`audit/ramp_why.txt`](../evaluation/v0.3.7/audit/ramp_why.txt), counted on the published ZIP on 2026-12-29). The routing layer's 5 m rule stays for them. Every one carries `ext:source=nyc_dot_ramps`, and `ext:dws_condition` agrees with the survey on all 217,679. `tactile_paving` agrees with the survey's `DWS_CONDITIONS` on all 217,679. No node carries a sentinel slope.
 
 OSM's own kerb nodes are carried from v0.3.7: 22,238 nodes with no surveyed ramp (14,392 lowered, 4,903 generic, 1,610 flush, 1,220 raised, 113 rolled), with `ext:source=osm_walk`. 85,931 surveyed ramps sit on an OSM kerb node and keep OSM's values in `ext:osm_kerb` and `ext:osm_tactile_paving`; 4,383 disagree about the kerb (OSM `flush` on 4,245, `raised` on 114, `rolled` on 24, against the survey's `lowered`), and the file does not say which is right.
 
 ### The ramp to crossing rule
 
-The routing layer counts a crossing as having ramps when a surveyed ramp lies within 5 m of each of its ends. That rule was checked remotely ([`evaluation/crossing_rule/RESULT.md`](../evaluation/crossing_rule/RESULT.md), `score.json`): 200 crossings drawn at random, 40 per borough, each end rated over the city's 2018 orthoimagery (the main survey year) by language-model agents following a written protocol, and every third sheet rated again by another agent that saw nothing of the first ratings. No person rated the sheets and no crossing was visited. Agreement 96%, kappa 0.81 (between model instances, so a measure of consistency, not accuracy); on the ends both called yes or no, 100%. Of the 166 crossings the 5 m rule calls ramped, 164 were rated as having a surveyed ramp positioned to serve them at both ends (precision 0.988), and it misses none of the 164. The false pass rate of 1.2% (2 of 166) has an exact 95% interval of 0.15% to 4.3%. The strict rule (a ramp on the crossing's own node) finds 56%. A 3 m survey rule passes no unramped crossing but misses 5; with 2 errors against 0, the sample cannot tell these rules apart, and the 5 m rule was fixed before the check. The rating says where a surveyed ramp sits relative to the real crosswalk; the imagery showed a ramp directly at 9 of 400 ends, so the ramp's existence rests on DOT's survey, which a contractor (Cyclomedia) collected from vehicle-mounted imagery and LiDAR.
+The routing layer counts a crossing as ramped when a lowered or flush kerb node, from the DOT survey or from OSM, lies within 5 m of each of its ends. Up to v0.3.6 only surveyed ramps counted. The check below covers that earlier rule, on crossings sampled from the v0.3.2 internal build; it does not cover OSM's kerbs. In v0.3.7, 3,435 crossings (13,812 directed edges) pass only because of an OSM kerb, and nothing has checked those. On the same 200 crossings the v0.3.7 rule passes 176, the 166 below and 10 more that rest on OSM kerbs the raters were not asked about ([`audit/rescore_rule.txt`](../evaluation/v0.3.7/audit/rescore_rule.txt)). The earlier rule was checked remotely ([`evaluation/crossing_rule/RESULT.md`](../evaluation/crossing_rule/RESULT.md), `score.json`): 200 crossings drawn at random, 40 per borough, each end rated over the city's 2018 orthoimagery (the main survey year) by language-model agents following a written protocol, and every third sheet rated again by another agent that saw nothing of the first ratings. No person rated the sheets and no crossing was visited. Agreement 96%, kappa 0.81 (between model instances, so a measure of consistency, not accuracy); on the ends both called yes or no, 100%. Of the 166 crossings the 5 m rule calls ramped, 164 were rated as having a surveyed ramp positioned to serve them at both ends (precision 0.988), and it misses none of the 164. The false pass rate of 1.2% (2 of 166) has an exact 95% interval of 0.15% to 4.3%. The strict rule (a ramp on the crossing's own node) finds 56%. A 3 m survey rule passes no unramped crossing but misses 5; with 2 errors against 0, the sample cannot tell these rules apart, and the 5 m rule was fixed before the check. The rating says where a surveyed ramp sits relative to the real crosswalk; the imagery showed a ramp directly at 9 of 400 ends, so the ramp's existence rests on DOT's survey, which a contractor (Cyclomedia) collected from vehicle-mounted imagery and LiDAR.
 
 ### NYC DOT curb-ramp slopes
 
@@ -158,7 +159,7 @@ Read incline as an estimate from an airborne survey, not a measurement of the pa
 
 ## Sidewalk width
 
-`width` is on 818,686 sidewalk edges (87.7%); the median is 3.12 m (Staten Island 2.57, Queens 3.07, Brooklyn 3.44, Bronx 3.62, Manhattan 4.26). Against 5,805 transects cut across the polygon at the edge's midpoint, the median ratio of `width` to transect is 0.94 and the median absolute difference 0.58 m.
+`width` is on 818,686 sidewalk edges (87.7%); the median is 3.12 m (Staten Island 2.57, Queens 3.07, Brooklyn 3.44, Bronx 3.62, Manhattan 4.26). Against 5,789 transects cut across the polygon at the edge's midpoint, the median ratio of `width` to transect is 0.94 and the median absolute difference 0.58 m.
 
 ## Planimetric gap-fill sidewalks
 
@@ -168,8 +169,8 @@ Not in the graph. The 2,348 directed edges (1,174 segments) derived from planime
 
 | Attribute | Coverage | Notes |
 |---|---|---|
-| `surface` | 1,200,310 edges (42.9%) | asphalt 749,394; concrete 344,360; paving_stones 46,982 |
-| `crossing:markings` | 400,006 of 437,510 Crossing edges (91.4%) | `zebra` 227,508; `yes` 64,992; `no` 57,616; `ladder` 44,206. Read from OSM's `crossing:markings` tag first, then from `crossing=*` as the schema advises (see SCHEMA.md). |
+| `surface` | 1,203,950 edges (42.9%) | asphalt 751,810; concrete 344,530; paving_stones 47,082 |
+| `crossing:markings` | 400,416 of 437,940 Crossing edges (91.4%) | `zebra` 227,530; `yes` 65,110; `no` 57,780; `ladder` 44,206. Read from OSM's `crossing:markings` tag first, then from `crossing=*` as the schema advises (see SCHEMA.md). |
 | `foot` | 75,314 edges | OSM's tag where it is one of the schema's values; 12,662 on roads |
 | `ext:sidewalk` | 344,718 street edges | `separate` 307,240; `both` 17,460; `no` 14,342; `right` 4,358; `left` 1,300; `yes` 18. New in v0.3.7; `ext:sidewalk_left` and `ext:sidewalk_right` carry the raw per-side values |
 | `ext:osm_highway` | 81,164 edges, 265 zones and 137 nodes | `path` 45,616, `cycleway` 29,790, `track` 5,758 on edges; `elevator` on nodes |
@@ -185,7 +186,7 @@ Not in the graph. The 2,348 directed edges (1,174 segments) derived from planime
 
 ## Routing
 
-The figures in this section were measured on v0.3.3. On v0.3.7 the pairs drawn on v0.3.4 were routed again: the wheelchair profile routes 1,760 pairs in Brooklyn, 1,311 pairs in Queens, 1,097 pairs in Manhattan, 933 pairs in Bronx, 885 pairs in Staten Island (88.0%, 65.6%, 54.9%, 46.7%, 44.3%), against 1,694, 1,258, 1,056, 872, 861 in v0.3.6, and 848 of the 2,000 pairs with ends anywhere in the city against 803. It lost 2 pairs (both with ends anywhere in the city, each at a crossing whose surveyed ramp moved onto the end of the crossing it serves and out of the 5 m reach of this one) and gained 292: streets tagged as having a sidewalk, OSM's lowered and flush kerbs at crossing ends, elevators, and the cycleways and tracks kept under the United States default. No other profile lost a pair, and the walking profile gained 10 across the five boroughs on the new cycleway and track edges ([`evaluation/v0.3.7/reach_same_pairs_v0.3.7.json`](../evaluation/v0.3.7/reach_same_pairs_v0.3.7.json)). The v0.3.6 run on the same pairs ([`evaluation/v0.3.6/reach_same_pairs_v0.3.6.json`](../evaluation/v0.3.6/reach_same_pairs_v0.3.6.json)) gave 1,694, 1,258, 1,056, 872, 861 and 803. On the internal build v0.3.5 the same node pairs were routed: no pair lost its route under any profile, and the wheelchair profile gained 8 pairs in Manhattan, 5 in the Bronx and 2 of the pairs with ends anywhere, where a route crosses a plaza ([`evaluation/v0.3.5/reach_same_pairs_v0.3.5.json`](../evaluation/v0.3.5/reach_same_pairs_v0.3.5.json)). On v0.3.6 the wheelchair profile finds no route between the two ends of the High Line: the route below left the deck over an edge that had no incline and is now marked. On v0.3.5 the landmark routes below are the same to within 20 m, except that the wheelchair route beside the High Line is 1,780 m, not 1,835 m ([`evaluation/v0.3.5/reach.json`](../evaluation/v0.3.5/reach.json)). A zone edge under 5 m carries no incline unless its ends differ by more than 0.5 m, so part of these gains may come from short plaza edges whose small height differences are no longer read as a grade.
+The figures in this section were measured on v0.3.3. On v0.3.7 the pairs drawn on v0.3.4 were routed again: the wheelchair profile routes 1,760 pairs in Brooklyn, 1,311 pairs in Queens, 1,097 pairs in Manhattan, 933 pairs in Bronx, 885 pairs in Staten Island (88.0%, 65.6%, 54.9%, 46.7%, 44.3%), against 1,694, 1,258, 1,056, 872, 861 in v0.3.6, and 848 of the 2,000 pairs with ends anywhere in the city against 803. It lost 2 pairs (both with ends anywhere in the city, each at a crossing whose surveyed ramp moved onto the end of the crossing it serves and out of the 5 m reach of this one) and gained 292: streets tagged as having a sidewalk, OSM's lowered and flush kerbs at crossing ends, elevators, and the cycleways and tracks kept under the United States default. The wheelchair profile without its incline limits also lost 2, both with ends anywhere in the city; the other three profiles lost none, and the walking profile gained 10 across the five boroughs on the new cycleway and track edges ([`evaluation/v0.3.7/reach_same_pairs_v0.3.7.json`](../evaluation/v0.3.7/reach_same_pairs_v0.3.7.json)). The v0.3.6 run on the same pairs ([`evaluation/v0.3.6/reach_same_pairs_v0.3.6.json`](../evaluation/v0.3.6/reach_same_pairs_v0.3.6.json)) gave 1,694, 1,258, 1,056, 872, 861 and 803. On the internal build v0.3.5 the same node pairs were routed: no pair lost its route under any profile, and the wheelchair profile gained 8 pairs in Manhattan, 5 in the Bronx and 2 of the pairs with ends anywhere, where a route crosses a plaza ([`evaluation/v0.3.5/reach_same_pairs_v0.3.5.json`](../evaluation/v0.3.5/reach_same_pairs_v0.3.5.json)). On v0.3.6 the wheelchair profile finds no route between the two ends of the High Line: the route below left the deck over an edge that had no incline and is now marked. On v0.3.5 the landmark routes below are the same to within 20 m, except that the wheelchair route beside the High Line is 1,780 m, not 1,835 m ([`evaluation/v0.3.5/reach.json`](../evaluation/v0.3.5/reach.json)). A zone edge under 5 m carries no incline unless its ends differ by more than 0.5 m, so part of these gains may come from short plaza edges whose small height differences are no longer read as a grade.
 
 The check uses the repository's own Unweaver inputs: `scripts/osw_to_unweaver.py` makes the layer Unweaver would read, `unweaver-project/cost-wheelchair.py` decides edge by edge, and only the graph search is re-implemented (results in [`evaluation/reachability/reach.json`](../evaluation/reachability/reach.json)). For the router comparison Unweaver itself was later run in a container: it agrees with this search on whether a route exists for all 1,354 requests tried and on length to within 7 m, when built with `--changes-sign incline`.
 
@@ -205,25 +206,25 @@ Taking the constraints away in this order (street centrelines, steps, ramps, inc
 
 ### Landmark routes
 
-Seventeen landmark pairs (`scripts/route_test.py`), nine of them meant to cross a bridge, a viaduct or an elevated walkway. All eight others have a wheelchair route with no steps and no street centreline. Of the structure routes:
+Seventeen landmark pairs (`scripts/route_test.py`), nine of them meant to cross a bridge, a viaduct or an elevated walkway. All eight others have a wheelchair route with no steps. The lengths below are v0.3.7's ([`evaluation/v0.3.7/reach.json`](../evaluation/v0.3.7/reach.json)). The causes were diagnosed on v0.3.3 and have not been diagnosed again, so where a v0.3.7 detour is much shorter the cause given may no longer be the one that binds. Of the structure routes:
 
-| Route | Walker | Wheelchair profile | Why |
+| Route | Walker | Wheelchair profile | Why (diagnosed on v0.3.3) |
 |---|---|---|---|
-| Brooklyn Bridge (Manhattan end) to DUMBO | 2,258 m | 3,769 m, the step-free way along the promenade | |
-| High Line, Gansevoort to 30th Street | 1,689 m on the High Line | 1,835 m on the Tenth Avenue sidewalks | High Line entrances read as near-vertical footways because this pipeline did not carry OSM node tags. At 30th Street, OSM maps the lift as `highway=elevator`, `wheelchair=yes` on node 2823833584. From v0.3.7 the elevator is carried and the edges at it have no incline: the profile finds a 1,706 m route between the two ends, on the Tenth Avenue sidewalks (68% sidewalk, 17% footway), where v0.3.6 found none; it still does not use the deck |
+| Brooklyn Bridge (Manhattan end) to DUMBO | 2,257 m | 3,731 m, the step-free way along the promenade | |
+| High Line, Gansevoort to 30th Street | 1,684 m | 1,706 m on the Tenth Avenue sidewalks | Up to v0.3.6 High Line entrances read as near-vertical footways because this pipeline did not carry OSM node tags. At 30th Street, OSM maps the lift as `highway=elevator`, `wheelchair=yes` on node 2823833584. From v0.3.7 the elevator is carried and the edges at it have no incline: the profile finds a 1,706 m route between the two ends, on the Tenth Avenue sidewalks (68% sidewalk, 17% footway), where v0.3.6 found none; it still does not use the deck |
 | Riverside Park, 137th to 145th Street | 826 m | 826 m | Both landmarks snapped to the greenway beside Riverbank State Park, not its deck; the pair tests nothing |
-| Williamsburg Bridge, end to end | 2,917 m | 9,192 m | One 7 m edge at the Manhattan end spans 7 m of height on this pipeline's heights (a ground node meets the ramp) |
-| Manhattan Bridge, end to end | 2,034 m | no route | A 56.9 m ramp edge reads 9.7% and a 236 m deck edge reads 11.1% down |
-| Queensboro Bridge, end to end | 2,808 m | 24,150 m | A 17 m edge at the Manhattan end spans 11 m, and the outer roadway reads 8.8% over 105 m |
-| Pulaski Bridge, end to end | 1,142 m | 14,119 m | One 5 m edge at the Queens end drops 1.2 m |
-| Macombs Dam Bridge, end to end | 990 m | 8,691 m | The Bronx ramp reads 13% to 19% on the terrain model |
+| Williamsburg Bridge, end to end | 2,917 m | 9,035 m | One 7 m edge at the Manhattan end spans 7 m of height on this pipeline's heights (a ground node meets the ramp) |
+| Manhattan Bridge, end to end | 2,033 m | no route | A 56.9 m ramp edge reads 9.7% and a 236 m deck edge reads 11.1% down |
+| Queensboro Bridge, end to end | 2,808 m | 19,186 m | A 17 m edge at the Manhattan end spans 11 m, and the outer roadway reads 8.8% over 105 m |
+| Pulaski Bridge, end to end | 1,140 m | 3,691 m, 88% of it on sidewalks | One 5 m edge at the Queens end drops 1.2 m |
+| Macombs Dam Bridge, end to end | 990 m | 4,842 m, 23% of it on streets tagged as having a sidewalk | The Bronx ramp reads 13% to 19% on the terrain model |
 | East 103rd Street to Wards Island (footbridge) | 740 m | no route | blocked at one end |
 
-[`evaluation/reachability/blocked_on_routes.json`](../evaluation/reachability/blocked_on_routes.json) lists every edge outside the limits on each route's step-free path. The pattern is one to three edges per bridge, most often where this pipeline's height estimate jumps across one short edge at the foot of a ramp. On the Manhattan Bridge a 236 m deck edge also reads 11.1% down.
+[`evaluation/reachability/blocked_on_routes.json`](../evaluation/reachability/blocked_on_routes.json), made on v0.3.3, lists every edge outside the limits on each route's step-free path. The pattern is one to three edges per bridge, most often where this pipeline's height estimate jumps across one short edge at the foot of a ramp. On the Manhattan Bridge a 236 m deck edge also reads 11.1% down.
 
-### Routes checked over imagery
+### Routes rated over imagery by a language model
 
-Ten routes drawn over NY State imagery at about 30 cm and rated by a language model ([`evaluation/reachability/hand_check.md`](../evaluation/reachability/hand_check.md)): the six wheelchair routes drawn lie on sidewalks, crossings, park paths and the Brooklyn Bridge promenade, with no steps and no street centreline; the Williamsburg, Manhattan and Pulaski bridge decks carry the route when the incline limits are off; with them on, the Williamsburg and Pulaski are closed by one short edge and the Manhattan by a ramp edge and a deck edge; the High Line route stays on the Tenth Avenue sidewalks because the graph does not carry the elevator node at 30th Street; the Riverbank landmarks snapped to the greenway beside the park, not the deck, so that pair tests nothing. Of the nine structure pairs, only the Brooklyn Bridge routes on its structure under the profile. The imagery shows that a route lies on sidewalks, crossings and decks, not whether a ramp is there.
+Ten routes of a build before v0.3.3 drawn over NY State imagery at about 30 cm and rated by a language model ([`evaluation/reachability/hand_check.md`](../evaluation/reachability/hand_check.md)): the six wheelchair routes drawn lie on sidewalks, crossings, park paths and the Brooklyn Bridge promenade, with no steps and no street centreline; the Williamsburg, Manhattan and Pulaski bridge decks carry the route when the incline limits are off; with them on, the Williamsburg and Pulaski are closed by one short edge and the Manhattan by a ramp edge and a deck edge; the High Line route stays on the Tenth Avenue sidewalks because the graph does not carry the elevator node at 30th Street; the Riverbank landmarks snapped to the greenway beside the park, not the deck, so that pair tests nothing. Of the nine structure pairs, only the Brooklyn Bridge routes on its structure under the profile. The imagery shows that a route lies on sidewalks, crossings and decks, not whether a ramp is there.
 
 Do not present a route from this graph as wheelchair accessible. The ramp data is mostly from 2018 and says a ramp was there, not that it meets a standard. Incline is an estimate. Nothing in the graph knows about sidewalk condition, obstructions, construction or signal timing.
 
@@ -234,7 +235,8 @@ Do not present a route from this graph as wheelchair accessible. The ramp data i
 uv venv --python 3.11 && source .venv/bin/activate
 uv pip install -e .
 
-# 1. Build (city-wide: about 52 minutes; peak memory 35 GB, which ran with
+# 1. Build (city-wide: about 52 minutes in one run for v0.3.6; v0.3.7 was built in
+#    four runs, see below. Peak memory 36 GB, which ran with
 #    swap on a 32 GB machine, 14 GB under data/ including 2.2 GB of LiDAR tiles
 #    and 1.1 GB of terrain tiles, 5.5 GB under output/)
 python -m pipeline build
@@ -244,7 +246,7 @@ python scripts/snap_endpoints.py --input output/nyc-osw.geojson
 
 # 3. The gate. The validator pins geopandas==0.14.4, which breaks the
 #    pipeline, so run it in its own environment.
-uv run --no-project --isolated --with python-osw-validation python -c "
+uv run --no-project --isolated --with python-osw-validation==0.6.0 python -c "
 from python_osw_validation import OSWValidation
 r = OSWValidation('output/nyc-osw-osw-split.zip').validate()
 print('valid:', r.is_valid, 'errors:', len(r.errors or []))"
@@ -253,7 +255,7 @@ print('valid:', r.is_valid, 'errors:', len(r.errors or []))"
 python validators/post_build_checks.py output/nyc-osw.geojson output/post_build_checks.json
 ```
 
-The v0.3.7 build ran from an empty `data/` at commit `070f35a` (the pinned OSM extract was placed in it first and checked against its SHA-256), failed in Stage 4's node merge, and was resumed with `--stage 4` on the same staged data after the fix, at commit `c442658` ([`evaluation/v0.3.7/build.json`](../evaluation/v0.3.7/build.json) records both runs). The tests (`tests/`) pass.
+The v0.3.7 build ran from an empty `data/` at commit `070f35a` (the pinned OSM extract was placed in it first and checked against its SHA-256), failed in Stage 4's node merge, and was resumed with `--stage 4` on the same staged data three times, at commits `f92a7b3`, `0739542` and `c442658`, each after a fix to the node merge ([`evaluation/v0.3.7/build.json`](../evaluation/v0.3.7/build.json) records the runs). No single uninterrupted build of the v0.3.7 code has been run; the last one-run build on record is v0.3.6's. The tests (`tests/`) pass.
 
 ## Open work
 
@@ -263,4 +265,4 @@ The v0.3.7 build ran from an empty `data/` at commit `070f35a` (the pinned OSM e
 - Structures built after May 2017 carry whatever height the 2017 survey saw there.
 - The ramp survey is mostly from 2018. DOT's per-corner progress data could mark ramps whose corner was rebuilt since.
 - The largest single limit on routing is that much of the Bronx, Queens and Staten Island has streets with no sidewalk mapped in OSM in any form. The `sidewalk=*` tags are now read, untagged cycleways and tracks are kept under OSM's United States default, and OSM's kerb and elevator nodes are carried; none of these closes that gap. The 218 one-way cycleways left out have not been checked on a sample. A city-wide list of near-miss endpoints would be shared with the NYC OSM community for review, and no edit would be made from it automatically.
-- Where a ramp moved onto a crossing end, a neighbouring crossing that had counted it within 5 m can lose it: the routing layer calls 387,802 of 437,940 crossing edges ramped against 387,442 of 437,510 in v0.3.6, and four of the 12,000 sampled pairs lost their wheelchair route that way while many more gained one.
+- Where a ramp moved onto a crossing end, a neighbouring crossing that had counted it within 5 m can lose it: on surveyed ramps alone the routing layer would call 387,802 of 437,940 crossing edges ramped, against 387,442 of 437,510 in v0.3.6. With OSM's lowered and flush kerbs it calls 401,614 ramped ([`reach.json`](../evaluation/v0.3.7/reach.json)). Two of the 12,000 sampled pairs lost their route in each of the two wheelchair profiles while many more gained one.

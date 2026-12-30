@@ -1,0 +1,106 @@
+{
+ "path": "/Users/msradam/opensidewalks-nyc/release-assets-v0.3.7/nyc-osw-osw-split.zip",
+ "member": "nyc.nodes.geojson",
+ "bad_parse": 0,
+ "head": "{\"$schema\":\"https://sidewalks.washington.edu/opensidewalks/0.3/schema.json\",\"type\":\"FeatureCollection\",\"dataSource\":{\"name\":\"OpenStreetMap, NYC DOT Pedestrian Ramp Locations, NYC Planimetric Sidewalks, NYC 2017 LiDAR (terrain model and point clouds)\",\"url\":\"https://github.com/msradam/opensidewalks-nyc\",\"license\":\"ODbL-1.0\",\"licenseUrl\":\"https://opendatacommons.org/licenses/odbl/1-0/\",\"attribution\":\"Pedestrian network from OpenSidewalks NYC, an independent dataset in the OpenSidewalks Schema, ODbL-1.0. Map data \\u00a9 OpenStreetMap contributors (openstreetmap.org/copyright). Also from NYC DOT and NYC OTI data on NYC Open Data, and LiDAR from NYS GIS and NOAA.\",\"osmExtract\":{\"url\":\"https://download.geofabrik.de/north-america/us/new-york-261001.osm.pbf\",\"sha256\":\"1214968b2c988e13ee6a6bde6b9c9891337a588475b7fd2ac1939e175073d8b7\",\"dataTimestamp\":\"2026-10-01T20:22:06Z\"}},\"dataTimestamp\":\"2026-10-01T20:22:06Z\",\"pipelineVersion\":{\"name\":\"opensidewalks-nyc\",\"version\":\"0.3.7+nyc.1\",\"url\":\"https://github.com/msradam/opensidewalks-nyc/tree/c442658\",\"gitSHA\":\"c442658\",\"builtAt\":\"2026-10-06T02:49:13.077314+00:00\"},\"features\":[",
+ "counts": {
+  "features": 1187062,
+  "node_with_elevation": 1185524,
+  "node_with_ramp_id": 217679,
+  "node_without_elevation": 1538,
+  "node_elevation_exactly_0": 39
+ },
+ "edge_class_highway_footway": {},
+ "keys": {
+  "('Point', '_id')": 1187062,
+  "('Point', 'ext:borough')": 1187062,
+  "('Point', 'ext:source')": 1187062,
+  "('Point', 'ext:pipeline_version')": 1187062,
+  "('Point', 'ext:elevation_m')": 1185524,
+  "('Point', 'barrier')": 239917,
+  "('Point', 'kerb')": 235014,
+  "('Point', 'tactile_paving')": 230613,
+  "('Point', 'ext:source_timestamp')": 217679,
+  "('Point', 'ext:dws_condition')": 217679,
+  "('Point', 'ext:ramp_id')": 217679,
+  "('Point', 'ext:corner_id')": 217679,
+  "('Point', 'ext:street_1')": 217670,
+  "('Point', 'ext:street_2')": 216428,
+  "('Point', 'ext:running_slope_pct')": 212194,
+  "('Point', 'ext:cross_slope_pct')": 212111,
+  "('Point', 'ext:counter_slope_pct')": 212098,
+  "('Point', 'ext:osm_kerb')": 85117,
+  "('Point', 'ext:osm_tactile_paving')": 62054,
+  "('Point', 'ext:elevation_source')": 14465,
+  "('Point', 'ext:osm_highway')": 137
+ },
+ "geom": {
+  "Point": 1187062
+ },
+ "source": {
+  "('Point', 'osm_walk')": 969383,
+  "('Point', 'nyc_dot_ramps')": 217679
+ },
+ "borough": {
+  "('Point', 'QN')": 379944,
+  "('Point', 'BK')": 248172,
+  "('Point', 'SI')": 234836,
+  "('Point', 'MN')": 166012,
+  "('Point', 'BX')": 158098
+ },
+ "kerb": {
+  "('kerb', 'lowered')": 232071,
+  "('kerb', None)": 4903,
+  "('kerb', 'flush')": 1610,
+  "('kerb', 'raised')": 1220,
+  "('kerb', 'rolled')": 113
+ },
+ "barrier": {
+  "None": 947145,
+  "kerb": 239917
+ },
+ "tactile": {
+  "('osm_walk', None)": 956305,
+  "('nyc_dot_ramps', 'no')": 128911,
+  "('nyc_dot_ramps', 'yes')": 88624,
+  "('osm_walk', 'yes')": 10297,
+  "('osm_walk', 'no')": 2781,
+  "('nyc_dot_ramps', None)": 144
+ },
+ "osm_highway": {
+  "None": 1186925,
+  "elevator": 137
+ },
+ "elev_source": {
+  "None": 1172597,
+  "lidar_2017": 14005,
+  "interpolated": 415,
+  "lidar_2014": 45
+ },
+ "osm_kerb": {
+  "None": 1101945,
+  "lowered": 80734,
+  "flush": 4245,
+  "raised": 114,
+  "rolled": 24
+ },
+ "ramp_borough": {
+  "QN": 80024,
+  "BK": 61388,
+  "BX": 29316,
+  "MN": 23625,
+  "SI": 23326
+ },
+ "pipeline_version": {
+  "0.3.7+nyc.1": 1187062
+ },
+ "kerb_source": {
+  "('nyc_dot_ramps', 'lowered')": 217679,
+  "('osm_walk', 'lowered')": 14392,
+  "('osm_walk', None)": 4903,
+  "('osm_walk', 'flush')": 1610,
+  "('osm_walk', 'raised')": 1220,
+  "('osm_walk', 'rolled')": 113
+ },
+ "ramp_ids_written": 217679
+}
